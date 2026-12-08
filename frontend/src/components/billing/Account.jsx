@@ -18,7 +18,7 @@ export function Account({sub,go,act,busy}) {
       <section className="panel"><div className="eyebrow">BILLING ACTIVITY</div><h2>Payment & subscription history</h2><div className="table-scroll"><table><thead><tr><th>Date</th><th>Activity</th><th>Demo amount</th></tr></thead><tbody>{sub.history.slice().reverse().map((h,i)=><tr key={i}><td>{h.date}</td><td>{h.event}</td><td>{euro(h.amount_eur)}</td></tr>)}</tbody></table></div><p className="bill-note">Amounts are simulated. The most recent 20 events are shown; this is not a real invoice or financial ledger.</p></section>
       <section className="panel manage-footer"><div><h3>Manage demonstration</h3><p>Cancel immediately or reset the fictional account to rehearse again.</p></div><div className="bill-actions">{active&&<button className="bill-secondary" disabled={busy} onClick={()=>act('cancel',{}, {message:'Demo subscription cancelled.'})}>Cancel subscription</button>}<button className="bill-secondary" disabled={busy} onClick={()=>act('reset',{}, {next:paths.plans,message:'Demo reset. Choose a package to begin again.'})}>Reset demo</button></div></section>
     </>}
-    <div className="next-link"><button className="bill-secondary" onClick={()=>go(paths.analytics)}>Explore business analytics →</button></div>
+    <div className="next-link"><button className="bill-secondary" onClick={()=>go(paths.savings)}>Estimate your return savings →</button></div>
   </>;
 }
 export function Payment({sub,go,act,busy}) {

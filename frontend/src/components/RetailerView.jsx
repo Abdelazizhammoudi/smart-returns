@@ -7,14 +7,14 @@ export function RetailerView({ products }) {
     <section className="panel retailer">
       <div className="eyebrow">PILOT CATALOG</div>
       <h2>Products & size charts</h2>
-      <p>Sign in to Django administration to add stores, products and garment measurements. This pilot uses administrator access only.</p>
+      <p>Explore the sample garment measurements below. Editing currently requires authorized Django staff; a dedicated retailer editor is planned.</p>
       <a
         className="primary link"
         href={import.meta.env.VITE_ADMIN_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000/admin/' : '/admin/')}
         target="_blank"
         rel="noreferrer"
       >
-        Open retailer administration ↗
+        Open staff catalog administration ↗
       </a>
       {products.map((product) => (
         <article key={product.id}>

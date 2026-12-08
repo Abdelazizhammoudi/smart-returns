@@ -3,7 +3,6 @@ import {api} from '../services/api';
 import {Plans} from './billing/Plans';
 import {Checkout} from './billing/Checkout';
 import {Account,Payment,Pilot} from './billing/Account';
-import {BusinessAnalytics} from './billing/BusinessAnalytics';
 import {paths} from './billing/format';
 import './pricing.css';
 
@@ -35,7 +34,7 @@ export function Pricing({route,onNavigate}) {
     } catch(e){setError(e.message)}
     finally{setBusy(false)}
   }
-  const nav=[['plans','Plans'],['subscription','My subscription'],['analytics','Business analytics']];
+  const nav=page==='subscription'||page==='payment' ? [['catalog','Catalog'],['subscription','My subscription'],['savings','Return savings']] : [['plans','Plans'],['subscription','My subscription']];
   const activeTab=page==='checkout'||page==='pilot'?'plans':page==='payment'?'subscription':page;
   const props={plans,sub,go,act,busy};
   return <div className="pricing-page">
@@ -49,7 +48,6 @@ export function Pricing({route,onNavigate}) {
       {page==='subscription'&&<Account {...props}/>}
       {page==='payment'&&<Payment {...props}/>}
       {page==='pilot'&&<Pilot {...props}/>}
-      {page==='analytics'&&<><div className="billing-intro"><div className="eyebrow">SMART RETURNS · BUSINESS ANALYTICS</div><h1>Understand the revenue model</h1><p>Explore projected subscription income and hypothetical retailer savings, independent of the payment demo.</p></div><BusinessAnalytics plans={plans}/></>}
     </>}
   </div>;
 }

@@ -19,6 +19,8 @@ urlpatterns = [
     *backend_urlpatterns,
     path("", frontend, name="frontend"),
     path("retailer/", frontend, name="retailer"),
+    path("retailer/savings/", frontend, name="retailer_savings"),
+    path("management/revenue/", frontend, name="management_revenue"),
     path("pricing/", frontend, name="pricing"),
     path("pricing/checkout/", frontend, name="billing_checkout"),
     path("pricing/subscription/", frontend, name="billing_subscription"),

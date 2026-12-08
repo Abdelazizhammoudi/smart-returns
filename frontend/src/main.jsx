@@ -5,9 +5,9 @@ import './styles.css';
 import { initialBody } from './config/fit';
 import { api } from './services/api';
 import { Pricing } from './components/Pricing';
+import { RoleWorkspace } from './components/RoleWorkspace';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { RetailerView } from './components/RetailerView';
 import { MeasurementsPanel } from './components/MeasurementsPanel';
 import { FitVisualization } from './components/FitVisualization';
 import { RecommendationPanel } from './components/RecommendationPanel';
@@ -26,7 +26,11 @@ function App() {
   const [feedback, setFeedback] = useState('');
   const [route, setRoute] = useState(window.location.pathname + window.location.search);
   const pathname = route.split('?')[0];
-  const view = pathname.startsWith('/pricing') ? 'pricing' : pathname === '/retailer/' ? 'retailer' : 'shopper';
+  const view = pathname === '/pricing/analytics/' || pathname.startsWith('/management/') ? 'management'
+    : pathname.startsWith('/retailer/') || ['/pricing/subscription/','/pricing/payment/'].includes(pathname) ? 'retailer'
+    : pathname.startsWith('/pricing') ? 'pricing' : 'shopper';
+  const billingFlow = pathname.startsWith('/pricing/') && pathname !== '/pricing/analytics/';
+  const catalogView = view === 'retailer' && !billingFlow && pathname !== '/retailer/savings/';
 
   useEffect(() => {
     const onPop = () => setRoute(window.location.pathname + window.location.search);
@@ -43,7 +47,7 @@ function App() {
   }
 
   function navigate(next) {
-    navigatePath(next === 'pricing' ? '/pricing/' : next === 'retailer' ? '/retailer/' : '/');
+    navigatePath(next === 'pricing' ? '/pricing/' : next === 'retailer' ? '/retailer/' : next === 'management' ? '/management/revenue/' : '/');
   }
 
   const product = products.find((item) => item.id === productId);
@@ -129,12 +133,12 @@ function App() {
     <>
       <Header view={view} onViewChange={navigate} />
       <main>
-        {view !== 'pricing' && <Hero view={view} />}
-        {view !== 'pricing' && error && <div className="alert" role="alert">{error}</div>}
-        {view !== 'pricing' && catalogLoading && <p>Loading catalog…</p>}
+        {view === 'shopper' && <Hero view={view} />}
+        {(view === 'shopper' || catalogView) && error && <div className="alert" role="alert">{error}</div>}
+        {(view === 'shopper' || catalogView) && catalogLoading && <p>Loading catalog…</p>}
 
-        {view === 'pricing' ? <Pricing route={route} onNavigate={navigatePath} /> : view === 'retailer' ? (
-          <RetailerView products={products} />
+        {billingFlow ? <Pricing route={route} onNavigate={navigatePath} /> : view === 'retailer' || view === 'management' ? (
+          <RoleWorkspace view={view} pathname={pathname} products={products} onNavigate={navigatePath} />
         ) : product ? (
           <div className="workspace">
             <MeasurementsPanel
