@@ -23,7 +23,7 @@ function PlanData({children}) {
 export function RoleWorkspace({view,pathname,products,onNavigate}) {
   const management=view==='management';
   const savings=pathname==='/retailer/savings/';
-  const retailerNav=[['/retailer/','Catalog'],['/pricing/subscription/','My subscription'],['/retailer/savings/','Return savings']];
+  const retailerNav=[['/retailer/','Workspace'],['/pricing/subscription/','My subscription'],['/retailer/savings/','Return savings']];
   return <div className="pricing-page role-workspace">
     {!management&&<nav className="business-nav role-nav" aria-label="Retailer pages">{retailerNav.map(([path,label])=><button key={path} className={pathname===path?'active':''} aria-current={pathname===path?'page':undefined} onClick={()=>onNavigate(path)}>{label}</button>)}</nav>}
     <div className="demo-banner"><strong>{management?'MANAGEMENT DEMO':'RETAILER DEMO'}</strong><span>{management?'Public presentation simulator. No actual company revenue or customer records; staff access controls are not implemented for this demo.':'University prototype. Fictional catalog and estimates; no real retailer account or charges.'}</span></div>

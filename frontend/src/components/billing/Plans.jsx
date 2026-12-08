@@ -21,18 +21,18 @@ export function Plans({plans,sub,go,busy}) {
     <div className="period-switch segments" aria-label="Billing period"><button className={period==='monthly'?'chosen':''} aria-pressed={period==='monthly'} onClick={()=>setPeriod('monthly')}>Monthly billing</button><button className={period==='annual'?'chosen':''} aria-pressed={period==='annual'} onClick={()=>setPeriod('annual')}>Annual billing · 2 months free</button></div>
     <div className="bill-grid plans">
       {plans.map(p=>{
-        const same=locked&&sub.plan===p.id&&sub.interval===period;
+        const same=sub?.status==='active'&&sub.plan===p.id&&sub.interval===period;
         return <article className={'panel plan-card '+(p.id==='pro'?'featured':'')} key={p.id}>
           <div className="eyebrow">{p.id==='pro'?'RECOMMENDED':'RETAILER PLAN'}</div>
           <h2>{p.name}</h2><div className="plan-price">€{amount(p,effectiveCohort,period)}<small> / {period==='annual'?'year':'month'}</small></div>
           <p>Up to {p.max_orders.toLocaleString('en-IE')} orders/month</p>
           {period==='annual'&&<small>Save €{perMonth(p,effectiveCohort)*2} per year</small>}
-          <button className="primary" disabled={busy||same||sub?.status==='pilot'} onClick={()=>go(checkoutPath(p.id,effectiveCohort,period,orders))}>{same?'Current package':locked?'Select new plan':'Start free trial'}<span>→</span></button>
+          <button className="primary" disabled={busy||same||sub?.status==='pilot'} onClick={()=>go(checkoutPath(p.id,effectiveCohort,period,orders))}>{same?'Current package':locked?'Select package':'Choose plan'}<span>→</span></button>
           <div className="features-heading">PACKAGE DEMO FEATURES</div><ul>{p.features.map(x=><li key={x}>{x}</li>)}</ul>
         </article>;
       })}
     </div>
-    <p className="bill-note">All standard subscriptions include a 14-day free trial. Prices exclude tax. Trials and simulated successful payments unlock the selected feature set. Reviews, analytics, support and integrations use demo data; the avatar is a simplified 3D model.</p>
+    <p className="bill-note">All standard subscriptions include a 14-day free trial. Prices exclude tax. Only simulated successful payment unlocks the selected feature set; approved pilot access is the free exception. Reviews, analytics, support and integrations use demo data; the avatar is a simplified 3D model.</p>
     <div className="panel pilot-inline"><div><div className="eyebrow">EARLY ACCESS</div><h3>First four pilot stores: free</h3><p>In exchange for review data, a testimonial and a case study.</p></div><button className="bill-secondary" onClick={()=>go(paths.pilot)}>View pilot programme →</button></div>
   </>;
 }

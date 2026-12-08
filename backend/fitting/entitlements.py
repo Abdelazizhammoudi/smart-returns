@@ -1,7 +1,7 @@
 """Capabilities for fictional retailer sessions, never real payment authorization."""
 from datetime import date
 from django.utils import timezone
-BASE = ("widget", "basic_stats", "email")
+BASE = ("widget", "basic_avatar", "basic_stats", "email")
 PRO = ("avatar", "measurements", "analytics", "colors", "chat")
 MAX = ("stores", "api", "languages", "report", "priority", "onboarding")
 LOCALES = ("en", "it", "fr", "es", "de", "pt", "ar")
@@ -11,7 +11,7 @@ WORK = "retailer_demo_v3"
 def entitlement(request):
     sub = request.session.get(KEY) or {}
     status = sub.get("status", "preview")
-    plan = sub.get("plan") if status in ("trial", "active", "pilot") else None
+    plan = sub.get("plan") if status in ("active", "pilot") else None
     if status == "trial":
         try:
             if date.fromisoformat(sub["next_date"]) <= timezone.localdate():

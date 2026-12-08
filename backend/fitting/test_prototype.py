@@ -19,6 +19,25 @@ class PrototypeTests(TestCase):
         self.assertFalse(self.advice().json()["advanced"])
         self.assertEqual(self.client.get("/api/prototype/stats/").status_code,403)
         self.assertEqual(self.advice(measurements={"chest":94}).status_code,403)
+    def test_payment_required(self):
+        r=self.post("billing/action",{"action":"trial","plan":"pro","cohort":"2027","interval":"monthly"})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(self.client.get("/api/prototype/profile/").json()["entitlement"]["features"],[])
+        self.assertEqual(self.client.get("/api/prototype/stats/").status_code,403)
+        self.assertEqual(self.advice(measurements={"chest":94}).status_code,403)
+        self.post("billing/action",{"action":"decline"})
+        self.assertFalse(self.advice().json()["advanced"])
+        self.assertEqual(self.post("billing/action",{"action":"pay"}).status_code,200)
+        self.assertTrue(self.advice().json()["advanced"])
+
+    def test_direct_purchase(self):
+        args={"action":"purchase","plan":"standard","cohort":"2027","interval":"monthly"}
+        self.assertEqual(self.post("billing/action",args).json()["subscription"]["status"],"active")
+        e=self.client.get("/api/prototype/profile/").json()["entitlement"]
+        self.assertIn("basic_avatar",e["features"])
+        self.assertNotIn("avatar",e["features"])
+        self.assertEqual(self.post("billing/action",args).status_code,400)
+
     def test_tiers_and_downgrade(self):
         self.activate("standard")
         self.assertEqual(self.client.get("/api/prototype/stats/").status_code,200)

@@ -21,7 +21,7 @@ export function Header({ view, onViewChange }) {
         <button className={view === 'pricing' ? 'active' : ''} onClick={() => onViewChange('pricing')}>Plans & billing</button>
         <button className={view === 'management' ? 'active' : ''} onClick={() => onViewChange('management')}>Management demo</button>
       </nav>
-      <span className="tag">MVP / 03</span>
+      <span className="tag">MVP / 04</span>
     </header>
   );
 }

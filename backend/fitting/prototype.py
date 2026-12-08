@@ -34,7 +34,7 @@ def deny(request, feature):
 
 def sample_reviews(sizes):
     rows = []
-    profiles = [(163,53),(171,68),(180,79),(187,94)]
+    profiles = [(163,53),(178,73),(187,87),(193,101)]
     offsets = [(-5,-6),(-2,-3),(0,0),(2,3),(5,5)]
     for index, size in enumerate(sizes):
         h,w = profiles[min(index,3)]
@@ -66,8 +66,8 @@ def advise(request):
             return error("Optional measurements require Pro or Max.",403)
         if not isinstance(optional,dict):
             raise ValueError("Invalid measurements.")
-        scale=math.sqrt(w/68)*(h/171)**.25
-        estimated={"height":h,"chest":94*scale,"waist":84*scale,"shoulder":44*(h/171)**.5*(w/68)**.15,
+        scale=math.sqrt(w/75)*(h/180)**.25
+        estimated={"height":h,"chest":94*scale,"waist":88*scale,"shoulder":44*(h/180)**.5*(w/75)**.15,
                    "hips":98*scale,"thigh":56*scale,"inseam":78*h/175}
         body={k:round(max(LIMITS[k][0],min(LIMITS[k][1],v)),1) for k,v in estimated.items()}
         for k,v in optional.items():
@@ -170,7 +170,16 @@ def tools(request):
                 return error("Support channel not available in your package.",403)
             if not isinstance(value,str) or not 1<=len(value.strip())<=300:
                 raise ValueError("Enter a fictional message (1–300 characters).")
-            state["tickets"]=([*state["tickets"],{"channel":channel,"message":value.strip(),"status":"Demo received — not sent"}])[-10:]
+            text = value.lower()
+            if "size" in text or "chart" in text:
+                answer = "Open Catalog to inspect garment dimensions. For a fit result, enter height and weight in the fitting room."
+            elif "payment" in text or "plan" in text or "trial" in text:
+                answer = "Open Plans & billing to choose a package, then simulate payment. My subscription shows the active plan."
+            elif "return" in text or "report" in text:
+                answer = "Open Return statistics to see the illustrative data. Max includes the downloadable savings report."
+            else:
+                answer = "This is the demo assistant. Try asking about size charts, subscriptions or return statistics."
+            state["tickets"]=([*state["tickets"],{"channel":channel,"message":value.strip(),"status":"Demo received — not sent","reply":answer if channel=="chat" else ""}])[-10:]
         else:
             if value not in ("catalog","widget","report"):
                 raise ValueError("Unknown onboarding step.")

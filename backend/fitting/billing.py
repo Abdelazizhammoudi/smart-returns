@@ -9,7 +9,7 @@ from .views import payload, error
 
 PLANS = [
     {"id": "standard", "name": "Standard", "min_orders": 0, "max_orders": 300,
-     "launch": 15, "future": 19, "features": ["Height + weight widget", "Size advice with a reason", "Basic return stats", "1 language · email support"]},
+     "launch": 15, "future": 19, "features": ["Height + weight widget", "Size advice with a reason", "Live front-view body preview (demo)", "Basic return stats", "1 language · email support"]},
     {"id": "pro", "name": "Pro", "min_orders": 301, "max_orders": 1500,
      "launch": 29, "future": 35, "features": ["Everything in Standard", "3D avatar try-on + fit map", "Optional measurements + guide", "Full return analytics", "Own colors · 2 languages · chat"]},
     {"id": "max", "name": "Max", "min_orders": 1501, "max_orders": 5000,
@@ -49,8 +49,21 @@ def billing_action(request):
             request.session.pop(KEY, None)
             request.session.pop("retailer_demo_v3", None)
             return JsonResponse({"subscription": None, "mode": "simulation"})
-        if action in ("trial", "pilot"):
+        if action == "purchase":
+            if current and current["status"] == "pilot":
+                raise ValueError("Reset the pilot before purchasing a demo package.")
+            cohort = current["cohort"] if current and current["status"] in ("trial", "active") else data.get("cohort")
+            quote = plan_quote(data.get("plan"), cohort, data.get("interval"))
+            if current and current["status"] == "active" and current["plan"] == quote["plan"] and current["interval"] == quote["interval"]:
+                raise ValueError("This package is already active. No additional simulated charge.")
+            history = current.get("history", []) if current and current["status"] in ("trial", "active") else []
+            current = {**quote, "status": "active", "start": today.isoformat(),
+                       "next_date": add_months(today, 12 if quote["interval"] == "annual" else 1).isoformat(),
+                       "history": [*history, {"date": today.isoformat(), "event": "Simulated payment successful", "amount_eur": quote["amount_eur"]}][-20:]}
+        elif action in ("trial", "pilot"):
             quote = plan_quote(data.get("plan"), data.get("cohort"), data.get("interval"))
+            if action == "pilot" and quote["plan"] != "standard":
+                raise ValueError("The demo pilot uses Standard.")
             if current and current["status"] in ("trial", "active", "pilot"):
                 raise ValueError("Cancel or reset the current demo subscription first.")
             current = {**quote, "status": "pilot" if action == "pilot" else "trial",
