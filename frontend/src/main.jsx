@@ -24,11 +24,26 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [feedback, setFeedback] = useState('');
-  const [view, setView] = useState(window.location.pathname === '/pricing/' ? 'pricing' : 'shopper');
+  const [route, setRoute] = useState(window.location.pathname + window.location.search);
+  const pathname = route.split('?')[0];
+  const view = pathname.startsWith('/pricing') ? 'pricing' : pathname === '/retailer/' ? 'retailer' : 'shopper';
+
+  useEffect(() => {
+    const onPop = () => setRoute(window.location.pathname + window.location.search);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  function navigatePath(next) {
+    if (next !== window.location.pathname + window.location.search) {
+      window.history.pushState(null, '', next);
+      setRoute(next);
+      window.scrollTo(0, 0);
+    }
+  }
 
   function navigate(next) {
-    setView(next);
-    window.history.replaceState(null, '', next === 'pricing' ? '/pricing/' : '/');
+    navigatePath(next === 'pricing' ? '/pricing/' : next === 'retailer' ? '/retailer/' : '/');
   }
 
   const product = products.find((item) => item.id === productId);
@@ -118,7 +133,7 @@ function App() {
         {view !== 'pricing' && error && <div className="alert" role="alert">{error}</div>}
         {view !== 'pricing' && catalogLoading && <p>Loading catalog…</p>}
 
-        {view === 'pricing' ? <Pricing /> : view === 'retailer' ? (
+        {view === 'pricing' ? <Pricing route={route} onNavigate={navigatePath} /> : view === 'retailer' ? (
           <RetailerView products={products} />
         ) : product ? (
           <div className="workspace">

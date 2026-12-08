@@ -1,9 +1,22 @@
-# Revenue demonstration (MVP 0.2)
+# Revenue demonstration (MVP 0.2, guided screens)
 
-Open /pricing/ or Plans & billing. Source: Stage 2 report §2.2, presentation slides 27–28 and 32. Max capped at 5,000 as specified on slide 28 (report only says over 1,500). The 2027 cohort is the launch scenario; 2028+ represents new customers. All plans are shown for presentation even though slide 22 describes later volume tiers.
+All routes use the same Django-backed browser session. They are separate React views with direct server routes and browser back/forward support. No real charges, card data, retailer registration, or automatic renewals. Advanced package features remain planned.
 
-Demo sequence: enter 400 orders → Pro → toggle annual (€290) → start 14-day free trial (€0 due) → simulate declined payment → simulate successful payment → show history → change plan → cancel → reset → demonstrate free pilot. No money or payment credentials; session-scoped, no real registration, no automated renewals, no actual pilot seat allocation, and no feature enforcement. Package changes in an active demo begin a new simulated cycle without proration. Future capabilities (3D, review-based advice, multilingual support, analytics and API entitlements) are planned, not sold as implemented. Dates are current demo dates, not the selected scenario year.
+| Route | Purpose |
+| --- | --- |
+| /pricing/ | Compare Standard, Pro and Max; choose order volume, pricing cohort and interval |
+| /pricing/checkout/ | Review selected package and confirm trial or plan change (query parameters from plans) |
+| /pricing/subscription/ | Trial/active/pilot/cancelled status, payment history, change and reset |
+| /pricing/payment/ | Explicit simulation of end-of-trial payment, success or decline |
+| /pricing/pilot/ | First-four-store pilot offer and simulated approval |
+| /pricing/analytics/ | Revenue and retailer savings calculators (independent of payment flow) |
 
-Revenue calculator: default 70 Standard / 25 Pro / 5 Max, 2027, monthly = €2,070 MRR and €24,840 ARR; 2028+ = €2,550 MRR. Annual mode spreads ten monthly fees over twelve months. €3/store/month and 1.5% + €0.25 per transaction are planning assumptions, not verified processor prices. The ROI calculator is hypothetical. No real financial or customer information is collected.
+## Defence rehearsal
 
-Tests: python manage.py test fitting (Docker build also runs this); npm run build in frontend. Production uses same-origin /api/billing/ and /api/billing/action/ with CSRF. Before live billing, add authenticated retailer accounts, tenant authorization, plan enforcement, real trial rules, payment provider webhooks, idempotency, billing/tax/legal review and persistent database.
+Open /pricing/. If an old account exists, open My subscription and Reset demo. Enter 400 monthly orders, choose 2027, select Annual billing and choose Pro (€290/year). Checkout shows €0 due today; click Activate free trial. Subscription shows Trial active. Click Simulate trial ending; then Simulate declined payment or Simulate successful payment. Success returns to the subscription page with the €290 simulated history. Change plan or cancel/reset from subscription. Pilot is separate. Business analytics defaults to 70/25/5 stores: €2,070 MRR, €24,840 ARR, €1,713.95 monthly contribution before fixed costs. With 2028+ all stores: €2,550 MRR. ROI default: 3 avoided returns × €19 − €15 Standard monthly = €42 hypothetical net savings. These are not real outcomes.
+
+## Source alignment and limitations
+
+Stage 2 report §2.2, presentation slides 27–28 and 32. Max is capped at 5,000 following slide 28. Existing 2027 cohort is retained during a demo change. The new cohort can be selected before creating a subscription. All plans are presented although launch emphasis is Standard. Annual price equals ten monthly fees. Paid plan changes begin a new simulated cycle without proration. Trial conversion occurs immediately when simulated; dates reflect actual demo date, not selected cohort. A pilot is fictional and no real capacity is allocated.
+
+Tests: existing Django fitting/billing test suite is executed during Docker build. Run npm run build and verify routes, refresh, browser back/forward, direct links without a plan, successful/declined payment, cancel/reset, and shopper fitting room. Before live billing, add tenant authentication/authorization, actual trial enforcement, payment provider webhooks, idempotency, billing/tax/legal review and persistent database.
