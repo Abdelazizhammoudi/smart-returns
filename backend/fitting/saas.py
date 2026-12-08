@@ -48,7 +48,7 @@ def retailer_only(request):
 @require_GET
 @ensure_csrf_cookie
 def me(request):
-    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-beta-1.4"})
+    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-beta-1.5"})
 
 @never_cache
 @require_POST
