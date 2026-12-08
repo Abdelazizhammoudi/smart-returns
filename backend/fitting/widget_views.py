@@ -7,6 +7,7 @@ from .models import Product
 from .engine import RULES
 from .store_access import store_plan
 from .widget_service import advise_product
+from .widget_settings import effective_settings
 from .views import payload, error, variant
 
 def resolve(store_id,product_id):
@@ -23,7 +24,7 @@ def detail(request,store_id,product_id):
     if not product: return error("This fitting widget is unavailable.",404)
     return JsonResponse({"store":product.store.name,"plan":plan,"product":{"id":product.pk,"name":product.name,
         "category":product.category,"fabric":product.fabric,"required_measurements":list(RULES[product.category]),
-        "sizes":[variant(s) for s in product.sizes.filter(available=True)]},"advanced":plan in ("pro","max")})
+        "sizes":[variant(s) for s in product.sizes.filter(available=True)]},"advanced":plan in ("pro","max"),"settings":effective_settings(product.store,plan)})
 
 @never_cache
 @require_POST

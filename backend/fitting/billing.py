@@ -9,9 +9,9 @@ from .views import payload, error
 
 PLANS = [
     {"id": "standard", "name": "Standard", "min_orders": 0, "max_orders": 300,
-     "launch": 15, "future": 19, "features": ["Height + weight widget", "Size advice with a reason", "Live front-view body preview (demo)", "Basic return stats", "1 language · email support"]},
+     "launch": 15, "future": 19, "features": ["Height + weight widget", "Size advice with a reason", "Basic return stats", "1 language · email support"]},
     {"id": "pro", "name": "Pro", "min_orders": 301, "max_orders": 1500,
-     "launch": 29, "future": 35, "features": ["Everything in Standard", "3D avatar try-on + fit map", "Optional measurements + guide", "Full return analytics", "Own colors · 2 languages · chat"]},
+     "launch": 29, "future": 35, "features": ["Everything in Standard", "Live 3D avatar + estimated fit map", "Optional measurements + guide", "Full return analytics", "Own colors · 2 languages · chat"]},
     {"id": "max", "name": "Max", "min_orders": 1501, "max_orders": 5000,
      "launch": 59, "future": 69, "features": ["Everything in Pro", "Several stores + API", "All supported demo languages (7)", "Monthly € saved report", "Priority support + onboarding"]},
 ]

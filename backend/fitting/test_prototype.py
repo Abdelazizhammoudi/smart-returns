@@ -34,8 +34,10 @@ class PrototypeTests(TestCase):
         args={"action":"purchase","plan":"standard","cohort":"2027","interval":"monthly"}
         self.assertEqual(self.post("billing/action",args).json()["subscription"]["status"],"active")
         e=self.client.get("/api/prototype/profile/").json()["entitlement"]
-        self.assertIn("basic_avatar",e["features"])
+        self.assertNotIn("basic_avatar",e["features"])
         self.assertNotIn("avatar",e["features"])
+        self.assertNotIn("body",self.advice().json())
+        self.assertNotIn("variants",self.advice().json())
         self.assertEqual(self.post("billing/action",args).status_code,400)
 
     def test_tiers_and_downgrade(self):

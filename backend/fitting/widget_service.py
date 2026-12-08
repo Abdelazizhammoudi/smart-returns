@@ -26,7 +26,6 @@ def advise_product(product,variants,plan,data):
     pref=data.get("preference","regular") if advanced else "regular"
     body=estimate_body(data.get("height"),data.get("weight"),product.category,optional)
     fit=recommend(product.category,body,variants,pref)
-    chosen=fit["results"][0]
     result={"recommended_size":fit["recommended_size"],"variant_id":fit["recommended_variant_id"],
             "has_good_match":fit["has_good_match"],"advanced":advanced,"model_version":"chart-estimate-v1",
             "reason":"Closest garment chart match to estimated body dimensions." if not optional else "Closest garment chart match after refining supplied measurements.",

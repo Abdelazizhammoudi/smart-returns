@@ -12,6 +12,8 @@ class Store(models.Model):
 
     name = models.CharField(max_length=120)
     website = models.URLField(blank=True)
+    widget_color = models.CharField(max_length=7,default="#245943")
+    widget_language = models.CharField(max_length=2,default="en")
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

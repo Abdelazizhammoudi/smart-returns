@@ -1,7 +1,7 @@
 """Capabilities for fictional retailer sessions, never real payment authorization."""
 from datetime import date
 from django.utils import timezone
-BASE = ("widget", "basic_avatar", "basic_stats", "email")
+BASE = ("widget", "basic_stats", "email")
 PRO = ("avatar", "measurements", "analytics", "colors", "chat")
 MAX = ("stores", "api", "languages", "report", "priority", "onboarding")
 LOCALES = ("en", "it", "fr", "es", "de", "pt", "ar")
