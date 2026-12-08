@@ -3,6 +3,7 @@ import {api} from '../../services/api';
 import {Widget3D,estimateBody} from './Widget3D';
 import {labels,guidance,statusLabel,colors} from '../../config/fit';
 import './prototype.css';
+import {UpgradeInvite} from '../saas/UpgradeInvite';
 const words={
  en:['Find your best fit','Height (cm)','Weight (kg)','Get my recommendation','Recommended size','Free for shoppers'],
  it:['Trova la taglia giusta','Altezza (cm)','Peso (kg)','Consiglia la taglia','Taglia consigliata','Gratuito per i clienti'],
@@ -12,7 +13,7 @@ const words={
  pt:['Encontre seu tamanho','Altura (cm)','Peso (kg)','Recomendar tamanho','Tamanho recomendado','Grátis para clientes'],
  ar:['اعثر على مقاسك','الطول (سم)','الوزن (كغ)','اقترح المقاس','المقاس المقترح','مجاني للمتسوقين']
 };
-export function ShopperDemo({products,go}){
+export function ShopperDemo({products,go,user}){
  const [profile,setProfile]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [id,setId]=useState(products[0]?.id),[height,setHeight]=useState(175),[weight,setWeight]=useState(70);
  const [details,setDetails]=useState(false),[values,setValues]=useState({}),[preference,setPreference]=useState('regular');
@@ -31,6 +32,7 @@ export function ShopperDemo({products,go}){
  return <div className="prototype-shell" style={{'--widget-color':profile?.workspace.color||'#245943'}}>
  <div className="billing-intro"><div className="eyebrow">SHOPPER EXPERIENCE · {profile?.entitlement.plan?.toUpperCase()||'FREE PREVIEW'}</div><div className="tool-heading"><h1>{t[0]}</h1>{basic&&<details className="language-menu"><summary>🌐 {({en:'English',it:'Italiano',fr:'Français',es:'Español',de:'Deutsch',pt:'Português',ar:'العربية'})[lang]}</summary><div>{profile.entitlement.languages.map(l=><button key={l} className="bill-secondary" disabled={busy} onClick={async()=>{try{const d=await api('prototype/tools',{action:'language',value:l});setProfile(d)}catch(e){setError(e.message)}}}>{({en:'English',it:'Italiano',fr:'Français',es:'Español',de:'Deutsch',pt:'Português',ar:'العربية'})[l]} {l===lang?'✓':''}</button>)}</div></details>}</div><p>{t[5]}. The retailer's package determines widget capabilities. The fitting preview uses clearly labelled fictional kept-size examples until verified review ingestion is available.</p></div>
  {error&&<div className="alert" role="alert">{error}</div>}
+ {profile&&!pro&&(!user||user.role==='retailer')&&<UpgradeInvite plan={profile.entitlement.plan} onPlans={()=>go('/pricing/')}/>}
  <div className={"proto-layout "+(!basic?"proto-two":"")}><section className="panel"><div className="eyebrow">01 · PRODUCT & BODY</div><h2>{product.name}</h2><p>{product.fabric}</p><form onSubmit={calculate} dir={lang==='ar'?'rtl':'ltr'}>
  <label className="bill-field">Product<select value={product.id} disabled={busy} onChange={e=>{setId(Number(e.target.value));setValues({});clear()}}>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
  <div className="proto-inputs"><label className="bill-field">{t[1]}<input required type="number" min="100" max="230" value={height} disabled={busy} onChange={e=>{setHeight(e.target.value);clear()}}/></label><label className="bill-field">{t[2]}<input required type="number" min="30" max="250" value={weight} disabled={busy} onChange={e=>{setWeight(e.target.value);clear()}}/></label></div>

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views, billing, prototype, saas, merchant_catalog, widget_views, order_import, merchant_analytics, widget_settings
+from . import views, billing, prototype, saas, merchant_catalog, widget_views, order_import, merchant_analytics, widget_settings, support
 
 
 urlpatterns = [
@@ -20,6 +20,9 @@ urlpatterns = [
     path("saas/orders/import/", order_import.import_orders),
     path("saas/subscription/", saas.subscription),
     path("saas/staff/", saas.staff),
+    path("saas/support/", support.tickets),
+    path("saas/support/assistant/", support.assistant),
+    path("saas/support/<int:ticket_id>/", support.ticket_detail),
     path("billing/", billing.billing_catalog),
     path("billing/action/", billing.billing_action),
     path("prototype/profile/", prototype.profile),

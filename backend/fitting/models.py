@@ -177,3 +177,18 @@ class AuthBucket(models.Model):
     key = models.CharField(max_length=64,primary_key=True)
     count = models.PositiveIntegerField(default=0)
     expires_at = models.DateTimeField(db_index=True)
+
+
+class SupportTicket(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="support_tickets")
+    subject = models.CharField(max_length=120)
+    priority = models.BooleanField(default=False)
+    status = models.CharField(max_length=12,default="open",choices=[("open","Open"),("answered","Answered"),("closed","Closed")])
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+class SupportMessage(models.Model):
+    ticket = models.ForeignKey(SupportTicket,on_delete=models.CASCADE,related_name="messages")
+    sender = models.CharField(max_length=12,choices=[("retailer","Retailer"),("admin","Support")])
+    text = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
