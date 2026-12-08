@@ -48,3 +48,16 @@ class SaaSFoundationTests(TestCase):
         c=self.register("sandbox@example.com")
         self.assertEqual(self.post(c,"subscription",action="purchase",plan="max",interval="monthly",request_id=str(uuid.uuid4())).status_code,503)
         self.assertEqual(PaymentRecord.objects.count(),0)
+
+    def test_catalog_isolation(self):
+        a=self.register("catalog-a@example.com")
+        b=self.register("catalog-b@example.com")
+        sid=self.post(a,"store",name="A Store").json()["id"]
+        args={"action":"create_product","store_id":sid,"name":"Basic tee","sku":"TEST-1","category":"tee","fabric":"Cotton"}
+        self.assertEqual(self.post(b,"catalog/action",**args).status_code,404)
+        pid=self.post(a,"catalog/action",**args).json()["id"]
+        data={"action":"save_size","product_id":pid,"label":"M","measurements":{"chest":102,"waist":98,"shoulder":44}}
+        self.assertEqual(self.post(b,"catalog/action",**data).status_code,404)
+        self.assertEqual(self.post(a,"catalog/action",**data).status_code,200)
+        self.assertEqual(a.get("/api/saas/catalog/").json()["products"][0]["sizes"][0]["label"],"M")
+        self.assertEqual(b.get("/api/saas/catalog/").json()["products"],[])

@@ -12,6 +12,8 @@ urlpatterns = [
     path("saas/logout/", saas.signout),
     path("saas/retailer/", saas.retailer),
     path("saas/store/", saas.store),
+    path("saas/catalog/", saas.catalog),
+    path("saas/catalog/action/", saas.catalog_action),
     path("saas/order/", saas.order),
     path("saas/subscription/", saas.subscription),
     path("saas/staff/", saas.staff),

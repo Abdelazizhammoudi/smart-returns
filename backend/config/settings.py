@@ -96,3 +96,5 @@ SAAS_SANDBOX = os.environ.get("SAAS_SANDBOX", "1" if DEBUG else "0") == "1"
 # Legacy demo tests/local sandbox only. Hosted SaaS settings override this to False.
 SAAS_LEGACY_DEMO = DEBUG
 SAAS_REGISTRATION_ENABLED = DEBUG
+
+SAAS_TEST_EMAILS = {v.strip().lower() for v in os.environ.get("SAAS_TEST_EMAILS","").split(",") if v.strip()}

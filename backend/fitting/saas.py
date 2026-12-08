@@ -13,7 +13,8 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
-from .models import AccountProfile, RetailSubscription, PaymentRecord, RetailOrder, Store
+from .models import AccountProfile, RetailSubscription, PaymentRecord, RetailOrder, Store, Product, ProductSize
+from .engine import RULES, validate_garment
 from .billing import PLANS, plan_quote, add_months
 from .views import payload, error
 User=get_user_model()
@@ -47,7 +48,7 @@ def retailer_only(request):
 @require_GET
 @ensure_csrf_cookie
 def me(request):
-    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX})
+    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-foundation-1.1"})
 
 @never_cache
 @require_POST
@@ -56,6 +57,8 @@ def register(request):
     if request.user.is_authenticated: return reject("Sign out before registering.",409)
     try:
         d=payload(request); name=text_field(d,"name",150); email=email_field(d)
+        if not settings.DEBUG and email not in settings.SAAS_TEST_EMAILS:
+            return reject("Registration is restricted to approved staging test accounts.",403)
         kind=d.get("role","shopper")
         if kind not in ("shopper","retailer"): raise ValueError("Invalid registration type.")
         password=d.get("password")
@@ -200,3 +203,48 @@ def staff(request):
         "retailers":list(AccountProfile.objects.filter(role="retailer").order_by("-created_at").values("user_id","user__email","user__first_name","created_at")[:100]),
         "subscriptions":list(RetailSubscription.objects.order_by("-updated_at").values("owner__email","plan","status","ends_at","amount_cents")[:100]),
         "payments":list(PaymentRecord.objects.order_by("-created_at").values("owner__email","plan","reference","amount_cents","status","created_at")[:100])})
+
+
+@never_cache
+@require_GET
+def catalog(request):
+    if not retailer_only(request):
+        return reject("Retailer account required.",403)
+    products=Product.objects.filter(store__owner=request.user).prefetch_related("sizes").order_by("id")[:200]
+    return JsonResponse({"products":[{"id":p.id,"store_id":p.store_id,"name":p.name,"sku":p.sku,
+        "category":p.category,"fabric":p.fabric,"sizes":[{"id":s.id,"label":s.label,"measurements":s.measurements} for s in p.sizes.all()]} for p in products],
+        "categories":list(RULES)})
+
+@never_cache
+@require_POST
+def catalog_action(request):
+    if not retailer_only(request):
+        return reject("Retailer account required.",403)
+    try:
+        d=payload(request)
+        action=d.get("action")
+        if action=="create_product":
+            if type(d.get("store_id")) is not int: raise ValueError("Choose a store.")
+            store=Store.objects.filter(pk=d["store_id"],owner=request.user).first()
+            if not store: return reject("Store not found.",404)
+            category=d.get("category")
+            if category not in ("tee","trousers"): raise ValueError("Unsupported garment category.")
+            p=Product.objects.create(store=store,name=text_field(d,"name",150),sku=text_field(d,"sku",80),
+                category=category,fabric=text_field(d,"fabric",120,False),published=False)
+            return JsonResponse({"id":p.id},status=201)
+        if type(d.get("product_id")) is not int: raise ValueError("Choose a product.")
+        p=Product.objects.filter(pk=d["product_id"],store__owner=request.user).first()
+        if not p: return reject("Product not found.",404)
+        if action=="save_size":
+            label=text_field(d,"label",20)
+            measurements=validate_garment(p.category,d.get("measurements"))
+            ProductSize.objects.update_or_create(product=p,label=label,defaults={"measurements":measurements})
+            return JsonResponse({"saved":True})
+        if action=="remove_size":
+            if type(d.get("size_id")) is not int: raise ValueError("Choose a size.")
+            n,_=ProductSize.objects.filter(pk=d["size_id"],product=p,product__published=False).delete()
+            if not n:return reject("Draft size not found.",404)
+            return JsonResponse({"saved":True})
+        raise ValueError("Unknown catalog action.")
+    except ValueError as exc: return error(exc)
+    except IntegrityError: return reject("Duplicate product SKU in this store.",409)
