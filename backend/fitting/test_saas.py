@@ -84,3 +84,15 @@ class SaaSFoundationTests(TestCase):
         self.assertTrue(c.get(path).json()["advanced"])
         self.post(a,"subscription",action="cancel")
         self.assertEqual(c.get(path).status_code,404)
+
+    def test_order_csv_import(self):
+        a=self.register("import-a@example.com")
+        b=self.register("import-b@example.com")
+        sid=self.post(a,"store",name="A Store").json()["id"]
+        raw="external_ref,buyer_ref,amount_eur,ordered_at,status\nORDER-1,CUST-1,49.90,"+str(timezone.localdate())+",kept\n"
+        self.assertEqual(self.post(b,"orders/import",store_id=sid,csv=raw).status_code,404)
+        self.assertEqual(self.post(a,"orders/import",store_id=sid,csv=raw).json()["created"],1)
+        self.assertEqual(self.post(a,"orders/import",store_id=sid,csv=raw).json()["skipped_existing"],1)
+        bad=raw+"ORDER-2,CUST-2,-10,"+str(timezone.localdate())+",returned\n"
+        self.assertEqual(self.post(a,"orders/import",store_id=sid,csv=bad).status_code,400)
+        self.assertEqual(len(a.get("/api/saas/retailer/").json()["orders"]),1)

@@ -31,3 +31,4 @@ The retailer catalog now supports creating private draft products and saving val
 - React account, pricing, retailer and admin pages are separate modules, with shared tables, messages and data loading. Widget calculation and store authorization are separate backend modules.
 - Regression tests cover tenant isolation, paid publication, customer access, Pro measurements and cancellation. The Docker build runs existing Django tests and Vite compilation. Local execution unavailable; verify the hosting build.
 - The product-specific widget is a shareable standalone link, not an embedded iframe or Shopify app yet. No real review ingestion, live payments or unrestricted signup.
+Order import: CSV template and transactional batch import of up to 200 merchant order references. Validates store ownership, status, date and EUR amounts. Existing references are skipped, not overwritten. Not automatic Shopify/WooCommerce synchronization.
