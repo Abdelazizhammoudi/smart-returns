@@ -6,12 +6,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from .models import RetailOrder
 from .saas import retailer_only, reject, active
+from .order_values import value_fields
 
 def metrics(query):
-    """Aggregate observed orders, returns, pending outcomes and returned value."""
+    """Aggregate observed order counts and monetary outcomes."""
     return query.aggregate(orders=Count("id"), kept=Count("id",filter=Q(status="kept")),
         returned=Count("id",filter=Q(status="returned")),pending=Count("id",filter=Q(status="placed")),
-        returned_value_cents=Sum("amount_cents",filter=Q(status="returned"),default=0))
+        **value_fields())
 
 @never_cache
 @require_GET
@@ -29,9 +30,9 @@ def analytics(request):
     groups=orders.annotate(month=TruncMonth("ordered_at")).values("month").annotate(
         orders=Count("id"),kept=Count("id",filter=Q(status="kept")),
         returned=Count("id",filter=Q(status="returned")),pending=Count("id",filter=Q(status="placed")),
-        returned_value_cents=Sum("amount_cents",filter=Q(status="returned"),default=0)).order_by("-month")[:24]
+        **value_fields()).order_by("-month")[:24]
     data={"summary":metrics(orders),"months":list(groups),"report_enabled":sub["plan"]=="max",
           "notice":"Recorded outcomes only. Returned order value is not a return-handling cost or money saved."}
     if sub["plan"]=="max":
-        data["stores"]=list(orders.values("store__name","store_id").annotate(orders=Count("id"),returned=Count("id",filter=Q(status="returned"))).order_by("store_id")[:100])
+        data["stores"]=list(orders.values("store__name","store_id").annotate(orders=Count("id"),returned=Count("id",filter=Q(status="returned")), **value_fields()).order_by("store_id")[:100])
     return JsonResponse(data)

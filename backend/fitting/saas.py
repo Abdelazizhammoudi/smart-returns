@@ -17,6 +17,7 @@ from .models import AccountProfile, RetailSubscription, PaymentRecord, RetailOrd
 from .billing import PLANS, plan_quote, add_months
 from .views import payload, error
 from .auth_limits import allow_request
+from .order_values import value_fields
 User=get_user_model()
 
 def role(user):
@@ -133,10 +134,16 @@ def retailer(request):
     stores=Store.objects.filter(owner=request.user).order_by("id")
     orders=RetailOrder.objects.filter(store__owner=request.user)
     counts=orders.aggregate(total=Count("id"),returned=Count("id",filter=Q(status="returned")),kept=Count("id",filter=Q(status="kept")))
-    return JsonResponse({"stores":list(stores.values("id","name","website")),"subscription":sub_info(request.user),
+    sub=sub_info(request.user)
+    # Financial totals follow the eligible subscription scope; existing counts are unchanged.
+    financial=None
+    if sub and sub["status"]=="active" and sub["plan"] in ("standard","pro","max"):
+        scoped=orders if sub["plan"]=="max" else orders.filter(store_id=stores.values_list("id",flat=True).first())
+        financial=scoped.aggregate(orders=Count("id"), **value_fields())
+    return JsonResponse({"stores":list(stores.values("id","name","website")),"subscription":sub,
        "plans":PLANS,"payments":list(PaymentRecord.objects.filter(owner=request.user).order_by("-created_at").values("reference","plan","interval","amount_cents","currency","status","created_at")[:100]),
        "orders":list(orders.order_by("-ordered_at","-id").values("id","store_id","external_ref","buyer_ref","amount_cents","status","ordered_at")[:100]),
-       "counts":counts,"sandbox":settings.SAAS_SANDBOX})
+       "counts":counts,"financial":financial,"sandbox":settings.SAAS_SANDBOX})
 
 @never_cache
 @require_POST
