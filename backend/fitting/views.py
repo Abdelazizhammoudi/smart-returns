@@ -78,7 +78,10 @@ def catalog(request):
 
 @require_POST
 def fit(request):
-    """Calculate a recommended size for a customer's measurements."""
+    """Legacy precise measurement endpoint; Pro/Max only."""
+    from .entitlements import entitlement
+    if "measurements" not in entitlement(request)["features"]:
+        return error("Detailed measurements require Pro or Max.", 403)
     try:
         data = payload(request)
         product_id = data.get("product_id")

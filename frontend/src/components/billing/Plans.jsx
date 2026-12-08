@@ -28,11 +28,11 @@ export function Plans({plans,sub,go,busy}) {
           <p>Up to {p.max_orders.toLocaleString('en-IE')} orders/month</p>
           {period==='annual'&&<small>Save €{perMonth(p,effectiveCohort)*2} per year</small>}
           <button className="primary" disabled={busy||same||sub?.status==='pilot'} onClick={()=>go(checkoutPath(p.id,effectiveCohort,period,orders))}>{same?'Current package':locked?'Select new plan':'Start free trial'}<span>→</span></button>
-          <div className="features-heading">PLANNED PACKAGE FEATURES</div><ul>{p.features.map(x=><li key={x}>{x}</li>)}</ul>
+          <div className="features-heading">PACKAGE DEMO FEATURES</div><ul>{p.features.map(x=><li key={x}>{x}</li>)}</ul>
         </article>;
       })}
     </div>
-    <p className="bill-note">All standard subscriptions include a 14-day free trial. Prices exclude tax. The feature list represents the planned commercial offering; advanced features are not all implemented.</p>
+    <p className="bill-note">All standard subscriptions include a 14-day free trial. Prices exclude tax. Trials and simulated successful payments unlock the selected feature set. Reviews, analytics, support and integrations use demo data; the avatar is a simplified 3D model.</p>
     <div className="panel pilot-inline"><div><div className="eyebrow">EARLY ACCESS</div><h3>First four pilot stores: free</h3><p>In exchange for review data, a testimonial and a case study.</p></div><button className="bill-secondary" onClick={()=>go(paths.pilot)}>View pilot programme →</button></div>
   </>;
 }

@@ -13,7 +13,7 @@ PLANS = [
     {"id": "pro", "name": "Pro", "min_orders": 301, "max_orders": 1500,
      "launch": 29, "future": 35, "features": ["Everything in Standard", "3D avatar try-on + fit map", "Optional measurements + guide", "Full return analytics", "Own colors · 2 languages · chat"]},
     {"id": "max", "name": "Max", "min_orders": 1501, "max_orders": 5000,
-     "launch": 59, "future": 69, "features": ["Everything in Pro", "Several stores + API", "All languages", "Monthly € saved report", "Priority support + onboarding"]},
+     "launch": 59, "future": 69, "features": ["Everything in Pro", "Several stores + API", "All supported demo languages (7)", "Monthly € saved report", "Priority support + onboarding"]},
 ]
 KEY = "billing_demo_v1"
 
@@ -47,6 +47,7 @@ def billing_action(request):
         today = timezone.localdate()
         if action == "reset":
             request.session.pop(KEY, None)
+            request.session.pop("retailer_demo_v3", None)
             return JsonResponse({"subscription": None, "mode": "simulation"})
         if action in ("trial", "pilot"):
             quote = plan_quote(data.get("plan"), data.get("cohort"), data.get("interval"))
