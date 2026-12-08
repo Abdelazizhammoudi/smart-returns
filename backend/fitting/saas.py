@@ -52,6 +52,7 @@ def me(request):
 @never_cache
 @require_POST
 def register(request):
+    if not settings.SAAS_REGISTRATION_ENABLED: return reject("Registration is disabled on this server.",503)
     if request.user.is_authenticated: return reject("Sign out before registering.",409)
     try:
         d=payload(request); name=text_field(d,"name",150); email=email_field(d)
@@ -161,9 +162,9 @@ def order(request):
 @require_POST
 def subscription(request):
     if not retailer_only(request): return reject("Retailer account required.",403)
-    if not settings.SAAS_SANDBOX: return reject("Sandbox checkout is disabled. A payment provider is not configured.",503)
     try:
         d=payload(request)
+        if d.get("action")!="cancel" and not settings.SAAS_SANDBOX: return reject("Sandbox checkout is disabled. A payment provider is not configured.",503)
         with transaction.atomic():
             User.objects.select_for_update().get(pk=request.user.pk)
             current=RetailSubscription.objects.filter(owner=request.user).first()
@@ -174,7 +175,10 @@ def subscription(request):
             if d.get("action")!="purchase": raise ValueError("Unknown billing action.")
             key=str(uuid.UUID(text_field(d,"request_id",36)))
             existing=PaymentRecord.objects.filter(reference=key,owner=request.user).first()
-            if existing: return JsonResponse({"subscription":sub_info(request.user),"reference":key})
+            if existing:
+                if existing.plan!=d.get("plan") or existing.interval!=d.get("interval"):
+                    return reject("Payment request already used for a different package.",409)
+                return JsonResponse({"subscription":sub_info(request.user),"reference":key})
             cohort=current.cohort if current else ("2027" if timezone.localdate().year<=2027 else "2028+")
             q=plan_quote(d.get("plan"),cohort,d.get("interval"))
             if current and current.status=="active" and current.ends_at>timezone.localdate() and current.plan==q["plan"] and current.interval==q["interval"]:

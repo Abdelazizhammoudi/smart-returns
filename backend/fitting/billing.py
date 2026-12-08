@@ -41,7 +41,7 @@ def billing_catalog(request):
 @require_POST
 def billing_action(request):
     from django.conf import settings
-    if not settings.DEBUG or request.user.is_authenticated:
+    if not settings.SAAS_LEGACY_DEMO or request.user.is_authenticated:
         return error("Legacy session billing is disabled. Use account billing.",403)
     try:
         data = payload(request)

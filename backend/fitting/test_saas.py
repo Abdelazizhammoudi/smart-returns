@@ -5,7 +5,7 @@ from django.utils import timezone
 from .models import PaymentRecord
 User=get_user_model()
 
-@override_settings(SAAS_SANDBOX=True)
+@override_settings(SAAS_SANDBOX=True, SAAS_REGISTRATION_ENABLED=True)
 class SaaSFoundationTests(TestCase):
     def post(self,c,path,**data): return c.post("/api/saas/"+path+"/",data,content_type="application/json")
     def register(self,email,role="retailer"):
@@ -38,3 +38,13 @@ class SaaSFoundationTests(TestCase):
     def test_csrf(self):
         c=Client(enforce_csrf_checks=True)
         self.assertEqual(self.post(c,"register",name="A",email="a@example.com",password="Forest-Moon-295!Safe",role="retailer").status_code,403)
+
+    @override_settings(SAAS_LEGACY_DEMO=False)
+    def test_legacy_payment_disabled(self):
+        c=Client()
+        self.assertEqual(c.post("/api/billing/action/",{"action":"purchase","plan":"max","cohort":"2027","interval":"monthly"},content_type="application/json").status_code,403)
+    @override_settings(SAAS_SANDBOX=False)
+    def test_sandbox_disabled(self):
+        c=self.register("sandbox@example.com")
+        self.assertEqual(self.post(c,"subscription",action="purchase",plan="max",interval="monthly",request_id=str(uuid.uuid4())).status_code,503)
+        self.assertEqual(PaymentRecord.objects.count(),0)

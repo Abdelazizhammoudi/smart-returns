@@ -34,3 +34,7 @@ SAAS_SANDBOX = os.environ.get("SAAS_SANDBOX", "0") == "1"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+SAAS_LEGACY_DEMO = False
+# Explicit opt-in for isolated staging; do not allow public registration by default.
+SAAS_REGISTRATION_ENABLED = os.environ.get("SAAS_REGISTRATION_ENABLED", "0") == "1"

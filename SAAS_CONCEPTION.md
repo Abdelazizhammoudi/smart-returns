@@ -17,3 +17,5 @@ Research: https://cheatsheetseries.owasp.org/cheatsheets/Django_Security_Cheat_S
 
 ## Setup (staging only)
 Run migrations and Django tests, build React. Create administrator with manage.py createsuperuser, not public registration. Enable SAAS_SANDBOX=1 only on an isolated staging instance, use synthetic names/orders, separate database, and disable legacy demo endpoints in hosted settings. Check old and new migrations, cross-tenant read/write denial, logout/login persistence, duplicate payment idempotency, disabled checkout and admin denial. No deployment performed by this commit.
+
+Hosted registration is disabled by default; enable SAAS_REGISTRATION_ENABLED=1 and SAAS_SANDBOX=1 only on access-restricted staging, with synthetic accounts. Legacy billing is disabled by an explicit hosted settings flag; local tests retain the previous demo behavior. Do not expose this branch to actual customers yet.

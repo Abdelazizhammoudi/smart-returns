@@ -15,7 +15,7 @@ def entitlement(request):
         sub = active(request.user) if role(request.user) == "retailer" else None
         sub = sub or {}
     else:
-        sub = (request.session.get(KEY) or {}) if settings.DEBUG else {}
+        sub = (request.session.get(KEY) or {}) if settings.SAAS_LEGACY_DEMO else {}
     status = sub.get("status", "preview")
     plan = sub.get("plan") if status in ("active", "pilot") else None
     if status == "trial":
