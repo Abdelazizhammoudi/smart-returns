@@ -51,7 +51,7 @@ def advise(request):
         w=number(data.get("weight"),"Weight",(30,250))
         if type(data.get("product_id")) is not int:
             raise ValueError("Invalid product ID.")
-        product=Product.objects.get(id=data["product_id"],published=True)
+        product=Product.objects.get(id=data["product_id"],published=True,store__owner__username="demo-owner")
         sizes=[variant(s) for s in product.sizes.filter(available=True)]
         if not sizes:
             raise ValueError("No available sizes.")
@@ -120,7 +120,7 @@ def integration(request):
         return error("Store integration is not configured for this account.",403)
     if deny(request,"api"):
         return error("Integration API requires Max.",403)
-    products=Product.objects.filter(published=True).order_by("id")[:100]
+    products=Product.objects.filter(published=True,store__owner__username="demo-owner").order_by("id")[:100]
     return JsonResponse({"mode":"sample integration","store":workspace(request)["selected"],
                          "products":[{"sku":p.sku,"name":p.name,"category":p.category} for p in products]})
 

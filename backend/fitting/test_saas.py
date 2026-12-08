@@ -61,3 +61,26 @@ class SaaSFoundationTests(TestCase):
         self.assertEqual(self.post(a,"catalog/action",**data).status_code,200)
         self.assertEqual(a.get("/api/saas/catalog/").json()["products"][0]["sizes"][0]["label"],"M")
         self.assertEqual(b.get("/api/saas/catalog/").json()["products"],[])
+
+    def test_public_widget_owner_permissions(self):
+        a=self.register("widget-a@example.com")
+        b=self.register("widget-b@example.com")
+        sid=self.post(a,"store",name="A Store").json()["id"]
+        pid=self.post(a,"catalog/action",action="create_product",store_id=sid,name="Tee",sku="W-1",category="tee").json()["id"]
+        self.post(a,"catalog/action",action="save_size",product_id=pid,label="M",measurements={"chest":102,"waist":98,"shoulder":44})
+        self.assertEqual(self.post(a,"catalog/action",action="publish",product_id=pid).status_code,403)
+        self.post(a,"subscription",action="purchase",plan="standard",interval="monthly",request_id=str(uuid.uuid4()))
+        self.assertEqual(self.post(b,"catalog/action",action="publish",product_id=pid).status_code,404)
+        self.assertEqual(self.post(a,"catalog/action",action="publish",product_id=pid).status_code,200)
+        c=Client()
+        path=f"/api/widget/{sid}/{pid}/"
+        self.assertEqual(c.get(path).status_code,200)
+        self.assertFalse(c.get(path).json()["advanced"])
+        self.assertEqual(c.post(path+"advice/",{"height":175,"weight":70,"measurements":{"chest":94}},content_type="application/json").status_code,403)
+        r=c.post(path+"advice/",{"height":175,"weight":70},content_type="application/json")
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["recommended_size"],"M")
+        self.post(a,"subscription",action="purchase",plan="pro",interval="monthly",request_id=str(uuid.uuid4()))
+        self.assertTrue(c.get(path).json()["advanced"])
+        self.post(a,"subscription",action="cancel")
+        self.assertEqual(c.get(path).status_code,404)

@@ -41,3 +41,5 @@ SAAS_REGISTRATION_ENABLED = os.environ.get("SAAS_REGISTRATION_ENABLED", "0") == 
 
 # Test accounts are allowlisted; no public unrestricted signup in this release.
 SAAS_REGISTRATION_ENABLED = SAAS_REGISTRATION_ENABLED and bool(SAAS_TEST_EMAILS)
+
+SAAS_RESTRICT_SIGNUP = True

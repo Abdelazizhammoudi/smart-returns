@@ -8,7 +8,7 @@ from .urls import urlpatterns as backend_urlpatterns
 
 
 @require_safe
-def frontend(request):
+def frontend(request, **kwargs):
     return FileResponse(
         (settings.BASE_DIR / "frontend_dist" / "index.html").open("rb"),
         content_type="text/html; charset=utf-8",
@@ -18,6 +18,7 @@ def frontend(request):
 urlpatterns = [
     *backend_urlpatterns,
     path("", frontend, name="frontend"),
+    path("widget/<int:store_id>/<int:product_id>/", frontend, name="store_widget"),
     path("login/", frontend, name="saas_login"),
     path("register/", frontend, name="saas_register"),
     path("register/retailer/", frontend, name="saas_register_retailer"),

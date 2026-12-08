@@ -45,7 +45,7 @@ def variant(size):
 def catalog(request):
     """Return published products with their available size measurements."""
     products = (
-        Product.objects.filter(published=True)
+        Product.objects.filter(published=True, store__owner__username='demo-owner')
         .select_related("store")
         .prefetch_related("sizes")
     )
@@ -88,7 +88,7 @@ def fit(request):
         if type(product_id) is not int:
             raise ValueError("Invalid product ID.")
 
-        product = Product.objects.get(id=product_id, published=True)
+        product = Product.objects.get(id=product_id, published=True, store__owner__username='demo-owner')
         available_sizes = [
             variant(size)
             for size in product.sizes.filter(available=True)
@@ -126,6 +126,7 @@ def feedback(request):
             id=size_id,
             available=True,
             product__published=True,
+            product__store__owner__username='demo-owner',
         )
         seen = request.session.get("feedback_sizes", [])
 

@@ -22,3 +22,12 @@ Hosted registration is disabled by default; enable SAAS_REGISTRATION_ENABLED=1 a
 
 ## Foundation 1.1 — catalog and hosted preview
 The retailer catalog now supports creating private draft products and saving validated garment size charts. Tenant isolation is checked for every mutation. Draft products are deliberately not published to the public fitting room; store-specific public widget and real review ingestion remain the next stage. Hosted registration requires SAAS_REGISTRATION_ENABLED=1 and a comma-separated SAAS_TEST_EMAILS allowlist of synthetic accounts; this is NOT email verification. Only enable on controlled staging. SAAS_SANDBOX=1 permits simulated subscription payments. /api/saas/me/ returns release saas-foundation-1.1 for deployment verification. Live payments remain disabled. Do not enter real customer data.
+
+
+## Foundation 1.2 — store-specific fitting widgets
+- Merchant catalog is separated from account views. Publishing requires an active subscription and a valid size chart.
+- Public links /widget/{store_id}/{product_id}/ expose only the selected published product of an entitled merchant. Standard/Pro use the owner's first store; additional stores require Max. No shopper login is needed. Cancelling or expiring a subscription makes its widget unavailable.
+- The widget uses the actual merchant garment chart and the existing estimated-body model. It does NOT generate synthetic reviews. The landing-page fictional catalog remains separate. Body estimation is unvalidated and clothing physics is not implemented.
+- React account, pricing, retailer and admin pages are separate modules, with shared tables, messages and data loading. Widget calculation and store authorization are separate backend modules.
+- Regression tests cover tenant isolation, paid publication, customer access, Pro measurements and cancellation. The Docker build runs existing Django tests and Vite compilation. Local execution unavailable; verify the hosting build.
+- The product-specific widget is a shareable standalone link, not an embedded iframe or Shopify app yet. No real review ingestion, live payments or unrestricted signup.

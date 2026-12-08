@@ -98,3 +98,5 @@ SAAS_LEGACY_DEMO = DEBUG
 SAAS_REGISTRATION_ENABLED = DEBUG
 
 SAAS_TEST_EMAILS = {v.strip().lower() for v in os.environ.get("SAAS_TEST_EMAILS","").split(",") if v.strip()}
+
+SAAS_RESTRICT_SIGNUP = False
