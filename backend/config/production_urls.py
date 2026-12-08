@@ -15,4 +15,4 @@ def frontend(request):
     )
 
 
-urlpatterns = [*backend_urlpatterns, path("", frontend, name="frontend")]
+urlpatterns = [*backend_urlpatterns, path("", frontend, name="frontend"), path("pricing/", frontend, name="pricing")]

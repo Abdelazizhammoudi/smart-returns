@@ -4,6 +4,7 @@ import './styles.css';
 
 import { initialBody } from './config/fit';
 import { api } from './services/api';
+import { Pricing } from './components/Pricing';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { RetailerView } from './components/RetailerView';
@@ -23,7 +24,12 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [feedback, setFeedback] = useState('');
-  const [view, setView] = useState('shopper');
+  const [view, setView] = useState(window.location.pathname === '/pricing/' ? 'pricing' : 'shopper');
+
+  function navigate(next) {
+    setView(next);
+    window.history.replaceState(null, '', next === 'pricing' ? '/pricing/' : '/');
+  }
 
   const product = products.find((item) => item.id === productId);
   const selected = result?.results.find((item) => item.variant_id === variantId);
@@ -106,13 +112,13 @@ function App() {
 
   return (
     <>
-      <Header view={view} onViewChange={setView} />
+      <Header view={view} onViewChange={navigate} />
       <main>
-        <Hero view={view} />
-        {error && <div className="alert" role="alert">{error}</div>}
-        {catalogLoading && <p>Loading catalog…</p>}
+        {view !== 'pricing' && <Hero view={view} />}
+        {view !== 'pricing' && error && <div className="alert" role="alert">{error}</div>}
+        {view !== 'pricing' && catalogLoading && <p>Loading catalog…</p>}
 
-        {view === 'retailer' ? (
+        {view === 'pricing' ? <Pricing /> : view === 'retailer' ? (
           <RetailerView products={products} />
         ) : product ? (
           <div className="workspace">

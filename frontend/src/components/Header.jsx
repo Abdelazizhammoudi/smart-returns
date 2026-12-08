@@ -18,8 +18,9 @@ export function Header({ view, onViewChange }) {
         <button className={view === 'retailer' ? 'active' : ''} onClick={() => onViewChange('retailer')}>
           Retailer
         </button>
+        <button className={view === 'pricing' ? 'active' : ''} onClick={() => onViewChange('pricing')}>Plans & billing</button>
       </nav>
-      <span className="tag">MVP / 01</span>
+      <span className="tag">MVP / 02</span>
     </header>
   );
 }
