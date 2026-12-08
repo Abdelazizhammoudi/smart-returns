@@ -32,3 +32,6 @@ The retailer catalog now supports creating private draft products and saving val
 - Regression tests cover tenant isolation, paid publication, customer access, Pro measurements and cancellation. The Docker build runs existing Django tests and Vite compilation. Local execution unavailable; verify the hosting build.
 - The product-specific widget is a shareable standalone link, not an embedded iframe or Shopify app yet. No real review ingestion, live payments or unrestricted signup.
 Order import: CSV template and transactional batch import of up to 200 merchant order references. Validates store ownership, status, date and EUR amounts. Existing references are skipped, not overwritten. Not automatic Shopify/WooCommerce synchronization.
+
+## Beta 1.3
+Optional public test registration via SAAS_PUBLIC_BETA=1 and SAAS_REGISTRATION_ENABLED=1; sandbox payments require SAAS_SANDBOX=1. Global and account-keyed fixed-window database throttling with expiring HMAC keys. These are limited beta safeguards, not complete bot defense or proof of email ownership. Use synthetic orders only; email delivery, verification, recovery, privacy rights workflows and staff MFA remain release gates. Pro/Max advanced analytics uses recorded monthly outcomes and Max adds store comparisons and CSV export. Returned order value is not money saved. No production customer data or real charges.

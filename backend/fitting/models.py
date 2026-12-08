@@ -168,3 +168,10 @@ class RetailOrder(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         constraints = [models.UniqueConstraint(fields=["store","external_ref"],name="unique_tracked_order")]
+
+
+class AuthBucket(models.Model):
+    """Short-lived HMAC-keyed counters shared by all workers."""
+    key = models.CharField(max_length=64,primary_key=True)
+    count = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)

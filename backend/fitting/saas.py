@@ -16,6 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .models import AccountProfile, RetailSubscription, PaymentRecord, RetailOrder, Store
 from .billing import PLANS, plan_quote, add_months
 from .views import payload, error
+from .auth_limits import allow_request
 User=get_user_model()
 
 def role(user):
@@ -47,15 +48,17 @@ def retailer_only(request):
 @require_GET
 @ensure_csrf_cookie
 def me(request):
-    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-foundation-1.2"})
+    return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-beta-1.3"})
 
 @never_cache
 @require_POST
 def register(request):
     if not settings.SAAS_REGISTRATION_ENABLED: return reject("Registration is disabled on this server.",503)
     if request.user.is_authenticated: return reject("Sign out before registering.",409)
+    if not allow_request("register"): return reject("Too many registration attempts. Try again later.",429)
     try:
         d=payload(request); name=text_field(d,"name",150); email=email_field(d)
+        if not allow_request("register",email): return reject("Too many registration attempts. Try again later.",429)
         if settings.SAAS_RESTRICT_SIGNUP and email not in settings.SAAS_TEST_EMAILS:
             return reject("Registration is restricted to approved staging test accounts.",403)
         kind=d.get("role","shopper")
@@ -79,8 +82,10 @@ def register(request):
 @never_cache
 @require_POST
 def signin(request):
+    if not allow_request("login"): return reject("Too many login attempts. Try again later.",429)
     try:
         d=payload(request); email=email_field(d); password=d.get("password")
+        if not allow_request("login",email): return reject("Too many login attempts. Try again later.",429)
         if not isinstance(password,str) or len(password)>128: raise ValueError("Invalid credentials.")
         user=authenticate(request,username=email,password=password)
         if user is None:

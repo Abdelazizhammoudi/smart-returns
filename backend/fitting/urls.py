@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views, billing, prototype, saas, merchant_catalog, widget_views, order_import
+from . import views, billing, prototype, saas, merchant_catalog, widget_views, order_import, merchant_analytics
 
 
 urlpatterns = [
@@ -11,6 +11,7 @@ urlpatterns = [
     path("saas/login/", saas.signin),
     path("saas/logout/", saas.signout),
     path("saas/retailer/", saas.retailer),
+    path("saas/analytics/", merchant_analytics.analytics),
     path("saas/store/", saas.store),
     path("saas/catalog/", merchant_catalog.catalog),
     path("saas/catalog/action/", merchant_catalog.catalog_action),
