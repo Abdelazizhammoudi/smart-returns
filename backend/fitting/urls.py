@@ -2,10 +2,19 @@
 
 from django.urls import path
 
-from . import views, billing, prototype
+from . import views, billing, prototype, saas
 
 
 urlpatterns = [
+    path("saas/me/", saas.me),
+    path("saas/register/", saas.register),
+    path("saas/login/", saas.signin),
+    path("saas/logout/", saas.signout),
+    path("saas/retailer/", saas.retailer),
+    path("saas/store/", saas.store),
+    path("saas/order/", saas.order),
+    path("saas/subscription/", saas.subscription),
+    path("saas/staff/", saas.staff),
     path("billing/", billing.billing_catalog),
     path("billing/action/", billing.billing_action),
     path("prototype/profile/", prototype.profile),

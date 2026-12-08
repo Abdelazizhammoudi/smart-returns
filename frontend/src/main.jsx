@@ -1,21 +1,31 @@
 import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './styles.css';
+import './components/saas/saas.css';
 import {api} from './services/api';
-import {Pricing} from './components/Pricing';
-import {RoleWorkspace} from './components/RoleWorkspace';
-import {Header} from './components/Header';
 import {ShopperDemo} from './components/prototype/ShopperDemo';
+import {AuthPage,RetailerDashboard,AdminDashboard,AccountPage,PricingPage} from './components/saas/Platform';
 function App(){
- const [route,setRoute]=useState(window.location.pathname+window.location.search);
- const [products,setProducts]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(true);
- const pathname=route.split('?')[0];
- const view=pathname==='/pricing/analytics/'||pathname.startsWith('/management/')?'management':pathname.startsWith('/retailer/')||['/pricing/subscription/','/pricing/payment/'].includes(pathname)?'retailer':pathname.startsWith('/pricing')?'pricing':'shopper';
- const billingFlow=pathname.startsWith('/pricing/')&&pathname!=='/pricing/analytics/';
- useEffect(()=>{const pop=()=>setRoute(window.location.pathname+window.location.search);window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
- useEffect(()=>{api('products').then(d=>setProducts(d.products)).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[]);
- function go(next){if(next!==window.location.pathname+window.location.search){window.history.pushState(null,'',next);setRoute(next);window.scrollTo(0,0)}}
- const navigate=next=>go(next==='pricing'?'/pricing/':next==='retailer'?'/retailer/':next==='management'?'/management/revenue/':'/');
- return <><Header view={view} onViewChange={navigate}/><main>{billingFlow?<Pricing route={route} onNavigate={go}/>:view==='retailer'||view==='management'?<RoleWorkspace view={view} pathname={pathname} products={products} onNavigate={go}/>:error?<div className="alert">{error}</div>:loading?<p>Loading fitting room…</p>:<ShopperDemo products={products} go={go}/>}<footer><span>SMART RETURNS © Prototype</span><span>Synthetic reviews and scenarios · Estimated fit · No real payment</span></footer></main></>;
+ const [route,setRoute]=useState(window.location.pathname),[user,setUser]=useState(null),[ready,setReady]=useState(false),[error,setError]=useState(''),[products,setProducts]=useState([]),[loaded,setLoaded]=useState(false);
+ const [authVersion,setAuthVersion]=useState(0);
+ useEffect(()=>{const pop=()=>setRoute(window.location.pathname);window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
+ useEffect(()=>{api('saas/me').then(d=>{setUser(d.user);setReady(true)}).catch(e=>{setError(e.message);setReady(true)});api('products').then(d=>setProducts(d.products)).catch(e=>setError(e.message)).finally(()=>setLoaded(true))},[]);
+ function go(next){if(next!==window.location.pathname){window.history.pushState(null,'',next);setRoute(next);window.scrollTo(0,0)}}
+ function signed(u){setUser(u);setAuthVersion(x=>x+1);go(u.role==='retailer'?'/dashboard/':u.role==='admin'?'/staff/':'/account/')}
+ async function signout(){try{await api('saas/logout',{});setUser(null);setAuthVersion(x=>x+1);await api('saas/me');go('/')}catch(e){setError(e.message)}}
+ const isAuth=['/login/','/register/','/register/retailer/'].includes(route);
+ const isStaff=route.startsWith('/staff/')||route.startsWith('/management/');
+ const isRetail=route.startsWith('/dashboard/')||route.startsWith('/retailer/')||route.startsWith('/pricing/subscription/')||route.startsWith('/pricing/payment/');
+ const isPricing=route.startsWith('/pricing/')&&!isRetail;
+ let page;
+ if(!ready) page=<p role="status">Loading your workspace…</p>;
+ else if(isAuth)page=user?<AccountPage user={user} go={go}/>:<AuthPage key={route} route={route} go={go} signed={signed}/>;
+ else if(isStaff)page=user?.role==='admin'?<AdminDashboard/>:<Access role="administrator" go={go}/>;
+ else if(isRetail)page=user?.role==='retailer'?<RetailerDashboard user={user} go={go}/>:<Access role="retailer" go={go}/>;
+ else if(isPricing)page=user?.role==='retailer'?<RetailerDashboard user={user} go={go} initialTab="billing"/>:<PricingPage go={go}/>;
+ else if(route==='/account/')page=user?<AccountPage user={user} go={go}/>:<Access role="account" go={go}/>;
+ else page=loaded?<ShopperDemo key={authVersion} products={products} go={go}/>:<p>Loading fitting room…</p>;
+ return <><header className="saas-header"><button className="brand brand-button" onClick={()=>go('/')}><span className="logo">S↗</span><span>smart<span className="brandAccent">returns.</span><small>FIT INTELLIGENCE</small></span></button><nav aria-label="Main navigation"><button className={route==='/'?'active':''} onClick={()=>go('/')}>Fitting room</button>{(!user||user.role==='retailer')&&<button className={isPricing?'active':''} onClick={()=>go('/pricing/')}>Plans</button>}{user?.role==='retailer'&&<button className={isRetail?'active':''} onClick={()=>go('/dashboard/')}>Retailer workspace</button>}{user?.role==='admin'&&<button className={isStaff?'active':''} onClick={()=>go('/staff/')}>Administration</button>}{user?<><button onClick={()=>go('/account/')}>{user.name}</button><button onClick={signout}>Sign out</button></>:<><button onClick={()=>go('/login/')}>Log in</button><button className="active" onClick={()=>go('/register/retailer/')}>Get started</button></>}</nav></header><main className="saas-main">{error&&<div className="alert" role="alert">{error}</div>}{page}<footer><span>Smart Returns · Development release</span><span>Sandbox only · No live charges · Fit estimates require validation</span></footer></main></>;
 }
+function Access({role,go}){return <section className="panel auth-card"><h1>{role==='account'?'Sign in to your account':'Access restricted'}</h1><p>{role==='administrator'?'Administrator privileges are required.':role==='retailer'?'Sign in using a retailer account.':'Continue with your email and password.'}</p><button className="primary" onClick={()=>go('/login/')}>Log in →</button>{role==='retailer'&&<button className="bill-secondary full" onClick={()=>go('/register/retailer/')}>Create retailer account</button>}</section>}
 createRoot(document.getElementById('root')).render(<App/>);

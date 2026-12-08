@@ -131,3 +131,40 @@ class Feedback(models.Model):
         ],
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class AccountProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="smart_profile")
+    role = models.CharField(max_length=12,choices=[("shopper","Shopper"),("retailer","Retailer")])
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class RetailSubscription(models.Model):
+    owner = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="retail_subscription")
+    plan = models.CharField(max_length=12)
+    cohort = models.CharField(max_length=8)
+    interval = models.CharField(max_length=8)
+    amount_cents = models.PositiveIntegerField()
+    status = models.CharField(max_length=12,default="active")
+    ends_at = models.DateField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+class PaymentRecord(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="subscription_payments")
+    plan = models.CharField(max_length=12)
+    interval = models.CharField(max_length=8)
+    amount_cents = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3,default="EUR")
+    status = models.CharField(max_length=16,default="simulated")
+    reference = models.CharField(max_length=64,unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class RetailOrder(models.Model):
+    store = models.ForeignKey(Store,on_delete=models.PROTECT,related_name="tracked_orders")
+    external_ref = models.CharField(max_length=100)
+    buyer_ref = models.CharField(max_length=100,blank=True,help_text="Pseudonymous reference from the retailer, not an email address.")
+    amount_cents = models.PositiveIntegerField()
+    status = models.CharField(max_length=12,choices=[("placed","Placed"),("kept","Kept"),("returned","Returned")],default="placed")
+    ordered_at = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["store","external_ref"],name="unique_tracked_order")]

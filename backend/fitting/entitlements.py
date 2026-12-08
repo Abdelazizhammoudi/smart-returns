@@ -9,7 +9,13 @@ KEY = "billing_demo_v1"
 WORK = "retailer_demo_v3"
 
 def entitlement(request):
-    sub = request.session.get(KEY) or {}
+    from django.conf import settings
+    if request.user.is_authenticated:
+        from .saas import active, role
+        sub = active(request.user) if role(request.user) == "retailer" else None
+        sub = sub or {}
+    else:
+        sub = (request.session.get(KEY) or {}) if settings.DEBUG else {}
     status = sub.get("status", "preview")
     plan = sub.get("plan") if status in ("active", "pilot") else None
     if status == "trial":

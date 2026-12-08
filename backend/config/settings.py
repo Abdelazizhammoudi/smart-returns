@@ -84,3 +84,11 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(",")
     if origin
 ]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME":"django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME":"django.contrib.auth.password_validation.MinimumLengthValidator","OPTIONS":{"min_length":12}},
+    {"NAME":"django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME":"django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+SAAS_SANDBOX = os.environ.get("SAAS_SANDBOX", "1" if DEBUG else "0") == "1"

@@ -18,6 +18,12 @@ def frontend(request):
 urlpatterns = [
     *backend_urlpatterns,
     path("", frontend, name="frontend"),
+    path("login/", frontend, name="saas_login"),
+    path("register/", frontend, name="saas_register"),
+    path("register/retailer/", frontend, name="saas_register_retailer"),
+    path("account/", frontend, name="saas_account"),
+    path("dashboard/", frontend, name="saas_dashboard"),
+    path("staff/", frontend, name="saas_staff"),
     path("retailer/", frontend, name="retailer"),
     path("retailer/savings/", frontend, name="retailer_savings"),
     path("management/revenue/", frontend, name="management_revenue"),

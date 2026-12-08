@@ -105,6 +105,8 @@ def statistics(request):
 
 @require_GET
 def stats(request):
+    if request.user.is_authenticated:
+        return error("Use the account dashboard for recorded order statistics.",403)
     if deny(request,"basic_stats"):
         return error("Activate a retailer package to access return statistics.",403)
     result=statistics(request)
@@ -114,6 +116,8 @@ def stats(request):
 
 @require_GET
 def integration(request):
+    if request.user.is_authenticated:
+        return error("Store integration is not configured for this account.",403)
     if deny(request,"api"):
         return error("Integration API requires Max.",403)
     products=Product.objects.filter(published=True).order_by("id")[:100]
@@ -122,6 +126,8 @@ def integration(request):
 
 @require_GET
 def report(request):
+    if request.user.is_authenticated:
+        return error("Use recorded order data in the account dashboard.",403)
     if deny(request,"report"):
         return error("Savings reports require Max.",403)
     s=statistics(request)
@@ -139,6 +145,8 @@ def tools(request):
         gates={"color":"colors","language":"widget","add_store":"stores","select_store":"stores","ticket":"email","onboarding":"onboarding"}
         if not isinstance(action,str) or action not in gates:
             raise ValueError("Unknown feature action.")
+        if request.user.is_authenticated and action not in ("language","color"):
+            return error("Use the account dashboard for store and support operations.",403)
         if deny(request,gates[action]):
             return error("This feature is not included in your current package.",403)
         state=workspace(request)

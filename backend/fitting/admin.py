@@ -23,3 +23,29 @@ class SizeAdmin(admin.ModelAdmin):
 class FeedbackAdmin(admin.ModelAdmin):
     list_display = ['size','outcome','created_at']
     readonly_fields = ['created_at']
+
+
+from .models import AccountProfile, RetailSubscription, PaymentRecord, RetailOrder
+@admin.register(AccountProfile)
+class AccountProfileAdmin(admin.ModelAdmin):
+    list_display=("user","role","created_at")
+    readonly_fields=("user","role","created_at")
+    def has_add_permission(self,request): return False
+@admin.register(RetailSubscription)
+class RetailSubscriptionAdmin(admin.ModelAdmin):
+    list_display=("owner","plan","status","ends_at")
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False
+@admin.register(PaymentRecord)
+class PaymentRecordAdmin(admin.ModelAdmin):
+    list_display=("owner","plan","amount_cents","status","created_at")
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False
+@admin.register(RetailOrder)
+class RetailOrderAdmin(admin.ModelAdmin):
+    list_display=("store","external_ref","status","ordered_at")
+    def has_add_permission(self,request): return False
+    def has_change_permission(self,request,obj=None): return False
+    def has_delete_permission(self,request,obj=None): return False
