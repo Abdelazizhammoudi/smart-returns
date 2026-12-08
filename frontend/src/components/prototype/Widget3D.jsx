@@ -23,10 +23,10 @@ function makeMesh(b,category,zones){
  const top=-104,hip=24,knee=hip+57*leg,ankle=hip+117*leg;
  // Each ring is [y, center x, center z, half-width, depth, material].
  function tube(rings){
-  const n=28,rs=[];
+  const n=24,rs=[];
   for(let i=0;i<rings.length-1;i++){
    const a=rings[i],b=rings[i+1];
-   const steps=Math.max(2,Math.ceil(Math.abs(b[0]-a[0])/7));
+   const steps=Math.max(2,Math.ceil(Math.abs(b[0]-a[0])/9));
    for(let j=0;j<steps;j++){const t=j/steps;rs.push([...a.slice(0,5).map((v,k)=>lerp(v,b[k],t)),a[5]])}
   }
   rs.push(rings[rings.length-1]);
@@ -68,7 +68,7 @@ export function Widget3D({body,category,zones,basic=false}){
    if(changed||!frame.current){
     last=angleRef.current;const W=420,H=520,mesh=makeMesh(b,category,basic?[]:zones);
     const yaw=last*Math.PI/180,c=Math.cos(yaw),s=Math.sin(yaw);
-    const scale=1.28,center=(mesh.top+mesh.bottom)/2;
+    const scale=.91,center=(mesh.top+mesh.bottom)/2;
     const project=p=>[W/2+(p[0]*c+p[2]*s)*scale,H/2+(p[1]-center)*scale,-p[0]*s+p[2]*c];
     ctx.clearRect(0,0,W,H);
     ctx.fillStyle='#d9e3dd';ctx.beginPath();ctx.ellipse(W/2,Math.min(H-14,H/2+(mesh.bottom-center)*scale+8),70,8,0,0,Math.PI*2);ctx.fill();
