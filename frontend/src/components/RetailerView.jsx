@@ -2,6 +2,7 @@ import React from 'react';
 import { labels } from '../config/fit';
 
 /** Displays retailer catalog products and their available size measurements. */
+/** Render the original read-only sample garment catalog. */
 export function RetailerView({ products }) {
   return (
     <section className="panel retailer">

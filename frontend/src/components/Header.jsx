@@ -1,6 +1,7 @@
 import React from 'react';
 
 /** Renders the application branding and navigation controls. */
+/** Legacy prototype navigation between fitting, billing and role workspaces. */
 export function Header({ view, onViewChange }) {
   return (
     <header>

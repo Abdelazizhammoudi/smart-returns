@@ -5,6 +5,7 @@ import { colors, initialBody } from '../config/fit';
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
 /** Builds the schematic avatar and applies garment fit colors to its measurement zones. */
+/** Legacy SVG body visualization retained from MVP 0.1; not the current anatomical renderer. */
 export function Avatar({ body, category, zones = [] }) {
   const value = (key) => Number(body[key]) || initialBody[key];
   const shoulder = clamp(value('shoulder') * 1.3, 39, 80);

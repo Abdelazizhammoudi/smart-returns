@@ -1,6 +1,7 @@
 import React from 'react';
 import {euro,labels,isCurrent,paths} from './format';
 
+/** Display the legacy session subscription, renewal date and simulated payment history. */
 export function Account({sub,go,act,busy}) {
   const active=isCurrent(sub);
   const paid=sub?.status==='active';
@@ -21,6 +22,7 @@ export function Account({sub,go,act,busy}) {
     <div className="next-link"><button className="bill-secondary" onClick={()=>go(paths.savings)}>Estimate your return savings →</button></div>
   </>;
 }
+/** Render the legacy simulated successful or declined payment flow. */
 export function Payment({sub,go,act,busy}) {
   if(sub?.status!=='trial') return <section className="panel flow-panel"><h1>No trial payment pending</h1><p>A demo subscription must be in trial status before you can simulate its first payment.</p><button className="primary" onClick={()=>go(paths.subscription)}>Back to subscription →</button></section>;
   return <>
@@ -29,6 +31,7 @@ export function Payment({sub,go,act,busy}) {
     <aside className="panel order-summary"><div className="eyebrow">PAYMENT SUMMARY</div><h2>{sub.name}</h2><p>{sub.cohort} cohort · {sub.interval} billing</p><div className="summary-row"><span>Trial cost</span><strong>€0</strong></div><div className="summary-total"><small>Simulated first payment</small><strong>{euro(sub.amount_eur)}</strong></div><p className="bill-note">The next demo renewal date is calculated from the day of this simulation. No actual trial expiry or automatic charge is scheduled.</p></aside></div>
   </>;
 }
+/** Render the original free pilot approval demonstration. */
 export function Pilot({sub,go,act,busy}) {
   return <><div className="billing-intro"><div className="eyebrow">EARLY ACCESS</div><h1>Pilot partner programme</h1><p>The first four approved retailers can participate free in exchange for research contributions.</p></div><div className="checkout-layout"><section className="panel flow-panel"><h2>What partners contribute</h2><ol className="flow-list"><li>Review data with size information</li><li>A testimonial based on their experience</li><li>A published case study</li></ol><p>These are the planned programme terms. This demonstration does not collect data, verify eligibility or reserve an actual pilot place.</p></section><aside className="panel order-summary"><div className="eyebrow">PILOT OFFER</div><div className="plan-price">€0</div><p>Four approved pilot stores in the business strategy.</p><button className="primary" disabled={busy||isCurrent(sub)} onClick={()=>act('pilot',{plan:'standard',cohort:'2027',interval:'monthly'},{next:paths.subscription,message:'Free pilot approval simulated.'})}>Simulate pilot approval →</button>{isCurrent(sub)&&<p className="bill-note">Cancel or reset your current demo subscription before starting a pilot.</p>}<button className="bill-secondary full" onClick={()=>go(paths.plans)}>Back to plans</button></aside></div></>;
 }

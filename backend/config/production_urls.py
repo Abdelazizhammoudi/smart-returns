@@ -9,6 +9,7 @@ from .urls import urlpatterns as backend_urlpatterns
 
 @require_safe
 def frontend(request, **kwargs):
+    """Serve the compiled React entry point for supported frontend routes."""
     return FileResponse(
         (settings.BASE_DIR / "frontend_dist" / "index.html").open("rb"),
         content_type="text/html; charset=utf-8",

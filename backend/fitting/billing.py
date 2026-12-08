@@ -18,6 +18,7 @@ PLANS = [
 KEY = "billing_demo_v1"
 
 def plan_quote(plan_id, cohort, interval):
+    """Calculate a package price for the selected cohort and billing interval."""
     if cohort not in ("2027", "2028+") or interval not in ("monthly", "annual"):
         raise ValueError("Invalid pricing cohort or billing period.")
     plan = next((p for p in PLANS if p["id"] == plan_id), None)
@@ -28,6 +29,7 @@ def plan_quote(plan_id, cohort, interval):
             "monthly_eur": monthly, "amount_eur": monthly * (10 if interval == "annual" else 1)}
 
 def add_months(day, months):
+    """Advance a calendar date, clamping the day to the destination month's length."""
     index = day.year * 12 + day.month - 1 + months
     year, month = divmod(index, 12)
     return day.replace(year=year, month=month+1, day=min(day.day, monthrange(year, month+1)[1]))
@@ -35,11 +37,13 @@ def add_months(day, months):
 @require_GET
 @ensure_csrf_cookie
 def billing_catalog(request):
+    """Expose plan descriptions and the legacy demo session state."""
     return JsonResponse({"plans": PLANS, "trial_days": 14, "pilot_stores": 4,
                          "subscription": request.session.get(KEY), "mode": "simulation"})
 
 @require_POST
 def billing_action(request):
+    """Handle legacy local-only simulated subscription actions."""
     from django.conf import settings
     if not settings.SAAS_LEGACY_DEMO or request.user.is_authenticated:
         return error("Legacy session billing is disabled. Use account billing.",403)

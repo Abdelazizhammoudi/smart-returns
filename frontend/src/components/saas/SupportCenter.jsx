@@ -4,11 +4,15 @@ import {Message,date,useData} from './shared';
 import './support.css';
 
 const topics=[['avatar','3D fitting'],['catalog','Catalog and size charts'],['billing','Subscription and payments'],['orders','Orders and returns'],['widget','Widget settings']];
+/** Render a retailer's saved tickets or the privileged administrative support inbox. */
 export function SupportCenter({staff=false}){
  const {data,error,loading,reload,setError}=useData('saas/support');
  const [ticket,setTicket]=useState(null),[subject,setSubject]=useState(''),[message,setMessage]=useState(''),[reply,setReply]=useState(''),[busy,setBusy]=useState(false),[answer,setAnswer]=useState(''),[notice,setNotice]=useState('');
+ /** Manage loading and error states around a support request. */
  async function run(fn){setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e.message)}finally{setBusy(false)}}
+ /** Load a selected ticket's authorized message thread. */
  function open(id){run(async()=>{const d=await api('saas/support/'+id);setTicket(d.ticket);setReply('')})}
+ /** Save a reply or close the ticket and refresh the inbox. */
  async function send(action){await run(async()=>{const d=await api('saas/support/'+ticket.id,{action,message:reply});setTicket(d.ticket);setReply('');await reload();setNotice(action==='close'?'Ticket closed.':'Reply saved.')})}
  return <div className="support-center"><Message error={error} notice={notice}/><section className="panel"><div className="tool-heading"><div><div className="eyebrow">{staff?'SUPPORT OPERATIONS':'HELP & SUPPORT'}</div><h2>{staff?'Retailer support inbox':'How can we help?'}</h2></div><button className="bill-secondary" disabled={busy||loading} onClick={reload}>Refresh inbox</button></div><p>{staff?'Max tickets are listed first. Reply directly in the portal.':'Send a support request and follow its status here. Replies appear in your account; external email notifications are not configured.'}</p></section>
  {data?.assistant&&<section className="panel"><h2>Quick help assistant</h2><p>Choose a topic for immediate guided instructions. This is automated help, not a live agent or an AI chatbot.</p><div className="support-topics">{topics.map(([k,t])=><button key={k} className="bill-secondary" disabled={busy} onClick={()=>run(async()=>{setAnswer((await api('saas/support/assistant',{topic:k})).answer)})}>{t}</button>)}</div>{answer&&<p className="chat-reply" role="status">{answer}</p>}</section>}

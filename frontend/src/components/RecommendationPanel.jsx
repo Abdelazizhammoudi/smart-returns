@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, labels, statusLabel } from '../config/fit';
 
 /** Shows the recommended size, fit-zone breakdown, and feedback controls. */
+/** Display the original fit recommendation and anonymous feedback controls. */
 export function RecommendationPanel({ result, selected, feedback, onFeedback }) {
   return (
     <section className="panel results">

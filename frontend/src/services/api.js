@@ -1,4 +1,5 @@
 /** Retrieves a browser cookie value by name. */
+/** Read a named cookie, including Django's CSRF token. */
 function getCookie(name) {
   return document.cookie
     .split('; ')
@@ -10,6 +11,7 @@ function getCookie(name) {
  * Sends a request to the Django API and returns its JSON response.
  * Request bodies are sent as POST requests with CSRF protection.
  */
+/** Call a same-origin JSON endpoint; include CSRF for mutations and surface API errors. */
 export async function api(path, body) {
   const response = await fetch(
     `/api/${path}/`,

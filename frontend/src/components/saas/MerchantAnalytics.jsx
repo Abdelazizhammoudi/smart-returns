@@ -1,10 +1,12 @@
 import React from 'react';
 import {useData,Message,Table,euro} from './shared';
+/** Display observed monthly return outcomes and Max store comparisons. */
 export function MerchantAnalytics(){
  const {data,error,loading,reload}=useData('saas/analytics');
  if(!data)return <section className="panel"><h2>Advanced analytics</h2><Message error={error}/>{loading?<p>Loading recorded orders…</p>:<button className="bill-secondary" onClick={reload}>Retry</button>}</section>;
  const s=data.summary;
  const rate=r=>r.orders?(100*r.returned/r.orders).toFixed(1)+'%':'—';
+ /** Export the monthly outcome rows as a local CSV file. */
  function download(){
   const csv=['month,orders,kept,returned,pending,returned_order_value_eur',...data.months.map(r=>[String(r.month).slice(0,7),r.orders,r.kept,r.returned,r.pending,(r.returned_value_cents/100).toFixed(2)].join(','))].join('\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='smart-returns-order-outcomes.csv';a.click();URL.revokeObjectURL(url);

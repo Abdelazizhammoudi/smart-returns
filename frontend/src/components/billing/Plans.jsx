@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {amount,perMonth,safeNum,isCurrent,checkoutPath,paths} from './format';
 
+/** Compare legacy packages, billing intervals and suggested order-volume tiers. */
 export function Plans({plans,sub,go,busy}) {
   const locked=isCurrent(sub);
   const [cohort,setCohort]=useState(locked?sub.cohort:'2027');

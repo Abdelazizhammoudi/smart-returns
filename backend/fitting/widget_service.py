@@ -5,6 +5,7 @@ import math
 from .engine import LIMITS, RULES, number, recommend
 
 def estimate_body(height,weight,category,optional=None):
+    """Estimate body dimensions from height and weight and validate optional overrides."""
     h=number(height,"Height",LIMITS["height"])
     w=number(weight,"Weight",(30,250))
     scale=math.sqrt(w/75)*(h/180)**.25
@@ -19,6 +20,7 @@ def estimate_body(height,weight,category,optional=None):
     return body
 
 def advise_product(product,variants,plan,data):
+    """Calculate the closest chart-based size; expose detailed zones only to eligible plans."""
     advanced=plan in ("pro","max")
     optional=data.get("measurements",{})
     if not isinstance(optional,dict): raise ValueError("Invalid optional measurements.")

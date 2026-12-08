@@ -5,6 +5,7 @@ import {widgetWords,languageNames} from './widgetLocale';
 import {labels,guidance,statusLabel,colors} from '../../config/fit';
 import '../prototype/prototype.css';
 
+/** Render a published product's free fitting widget using the merchant's effective capabilities. */
 export function StoreWidget({storeId,productId}){
  const endpoint='widget/'+storeId+'/'+productId;
  const [info,setInfo]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
@@ -17,7 +18,9 @@ export function StoreWidget({storeId,productId}){
  const t=widgetWords[locale]||widgetWords.en;
  const body=estimateBody(height,weight,advanced&&optional?values:{});
  const chosen=result?.variants?.find(v=>v.variant_id===selected);
+ /** Update an input and clear the previous recommendation to avoid stale results. */
  function change(set,value){set(value);setResult(null);setSelected(null)}
+ /** Request a chart-based recommendation and refresh capabilities after a downgrade. */
  async function submit(e){
   e.preventDefault();setBusy(true);setError('');setResult(null);
   try{

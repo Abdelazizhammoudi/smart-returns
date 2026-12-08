@@ -9,6 +9,7 @@ KEY = "billing_demo_v1"
 WORK = "retailer_demo_v3"
 
 def entitlement(request):
+    """Derive available fitting capabilities from the active account or permitted legacy demo."""
     from django.conf import settings
     if request.user.is_authenticated:
         from .saas import active, role

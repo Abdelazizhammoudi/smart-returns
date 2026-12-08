@@ -1,17 +1,32 @@
-# Smart Returns · MVP 0.1
+# Smart Returns · SaaS beta 1.6
 
-A measurement-based fitting-room widget prototype for independent apparel retailers. Django JSON REST endpoints + React/Vite. No marketplace or checkout.
+A product-page fitting assistant for independent clothing retailers. Shoppers receive free sizing advice; retailers subscribe to store tools. Smart Returns is not a clothing marketplace and does not collect shopper purchase payments.
 
-## Run locally
+**Live beta:** https://smart-returns.onrender.com/  
+**Deployment branch:** `deploy/render-free` · **Development branch:** `develop/saas-foundation`
 
-Requires Python 3.10+ (Django 5.2 compatible), Node.js 20+ and package registry access. From the extracted `smart-returns` directory, open two terminals.
+## Current functionality
 
-**Terminal 1 — backend**
+- Separate shopper, retailer and administrator accounts with email/password authentication.
+- Retailer-owned stores, products, size charts and published product-specific fitting links.
+- Sandbox subscriptions and persistent payment history; no actual money is charged.
+- Standard: size recommendations, basic recorded order statistics, portal support. **No avatar.**
+- Pro: live anatomical 3D fitting preview, optional measurements, advanced analytics, branding, two widget languages and guided support.
+- Max: Pro benefits plus multiple stores, seven supported core widget languages, monthly order-outcome CSV and priority support tickets. Real integration API, onboarding workflow and causal savings reports remain unfinished.
+- Recorded orders and returns, CSV import, role-restricted admin workspace and persistent support threads.
+- Public sample fitting preview uses clearly labelled fictional reviews. Published merchant widgets use their own garment charts, not fictional customer reviews.
+
+## Local development
+
+Requirements: Python 3.12 and Node.js 22 recommended (matching Docker). The local backend defaults to SQLite; hosted settings require PostgreSQL.
+
+Backend:
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo
@@ -19,63 +34,40 @@ python manage.py createsuperuser
 python manage.py runserver 127.0.0.1:8000
 ```
 
-**Terminal 2 — frontend**
+Frontend (second terminal):
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:5173/ (use the same hostname consistently). Django admin: http://127.0.0.1:8000/admin/. Sign in using the superuser created locally. The React Retailer tab displays published catalog data; editing takes place in Django admin. The demo store owner account has no usable password. Do not grant untrusted merchants admin privileges in this pilot. Refresh the React page after editing a product.
+Open http://127.0.0.1:5173/. Keep the same hostname across browser requests for session and CSRF handling. Local registration and sandbox checkout are enabled by default. Use synthetic data and a unique password. Administrator accounts must be created with authorized server access, never public signup.
 
-## What the MVP does
-
-- Guest shoppers enter category-specific body measurements, choose slim/regular/relaxed fit, and request a recommendation. All units are centimetres. Body measurements are not persisted by the application.
-- The backend compares garment dimensions with body measurements, ranks sizes and returns zone-by-zone fit statuses, ease values and target intervals. If no size satisfies all zones, the UI flags that the closest option is not a full match.
-- React renders a proportional, schematic SVG avatar with T-shirt or trousers overlays. Compare all available sizes and read the fit labels. The diagram is a symbolic representation, not a reconstruction of actual body shape or fabric physics.
-- Django admin creates/edits stores, products and sizes and views feedback. All sample products and size charts are fictional. The engine is calibrated only with illustrative non-stretch assumptions; no trained ML model is included.
-
-## API contract
-
-| Method | Route | Function |
-|---|---|---|
-| GET | /api/products/ | Published product catalog, measurements, available sizes, CSRF cookie |
-| POST | /api/recommend/ | Stateless fit calculation |
-| POST | /api/feedback/ | Save anonymous observed fit feedback (session duplicate check) |
-
-For POST, send JSON and the CSRF cookie/header as React does. Example recommendation payload:
-
-```json
-{"product_id":1,"body":{"height":175,"chest":94,"waist":88,"shoulder":44},"preference":"regular"}
-```
-
-Demo T-shirt: M (chest +8 cm, waist +10 cm, shoulder +0 cm) satisfies all regular-fit ranges. Product ID may vary; use the catalog response.
-
-## Data model
-
-`User 1—N Store 1—N Product 1—N ProductSize 1—N Feedback`. Each size stores validated category-specific garment dimensions. Body profiles and recommendation history are not saved in this MVP. Staff authorization is Django admin's default; multi-tenant store isolation and separate retailer roles are not implemented.
-
-## Testing
+## Tests
 
 ```bash
-cd backend
-python -m unittest fitting.test_engine -v  # requires no Django
+# From backend/
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test fitting
+
+# From frontend/
+node --test tests/avatar.test.js
+npm run build
 ```
 
-From `frontend`, run `npm run build` after installation. Eight standalone engine tests passed in the creation environment. Django and npm dependencies were unavailable there, so Django integration tests, migrations at runtime, and the React build/browser test remain to be verified on a connected machine.
+The Docker build runs the avatar tests, Vite production build and Django tests. The last feature release passed 32 Django tests and 4 avatar tests and was confirmed live on Render on 8 December 2026. A successful build does not replace browser, accessibility or security testing.
 
-## Next development milestones
+## Documentation
 
-1. Run migrations, API tests, frontend build and end-to-end browser checks. Test on desktop and phone.
-2. Replace fictional chart with real measured garments; test against wearers and adjust rules. Collect fit outcomes only with clear data governance.
-3. Improve avatar proportions, sleeves and length zones; add stretch and garment construction only with measured stretch/recovery and empirical calibration. Extend categories.
-4. Implement tenant-scoped retailer accounts, structured size chart editor, CSV import, versioning, authentication and permissions, abuse/rate limiting, and dashboard analytics.
-5. Implement product-page widget integration, CSP, cross-origin strategy, consent/privacy documentation, retention controls, accessibility and monitoring. Move to PostgreSQL, HTTPS, secure cookies, a secret manager, production WSGI server and Nginx. Build and validate deployment before exposing publicly.
+- [Developer handover and architecture](docs/DEVELOPER_GUIDE.md) — start here when continuing development.
+- [SaaS conception and release history](SAAS_CONCEPTION.md) — requirements, past stages and remaining release gates.
+- [Backend API reference](backend/README.md) — endpoints, ownership and plan rules.
+- [Deployment guide](DEPLOYMENT.md) — Render configuration and release checks.
+- [Avatar asset licence](frontend/public/avatars/ASSET_LICENSE.md) — pinned MakeHuman source and modifications.
+- [Historical revenue demo](REVENUE_DEMO.md) — original session-based prototype, not the current SaaS flow.
 
-## Source alignment
+## Beta boundaries
 
-The scope follows the earlier Smart Returns project plan: product-page sizing advice for small apparel stores with a simple 2D fit visualization. The newer linked Phase 2 report, survey, Canva and financial plan have not been opened; reconcile this prototype with their actual contents before finalizing requirements.
+Do not use the platform for real customer records or live payments yet. Email verification, password recovery, verified purchase feedback, merchant commerce integrations, full localization and security/accessibility review are pending. Anthropometric estimates and garment fit rules are not validated; the avatar is a clothed anatomical mesh, not a physical garment simulation. Free Render database storage expires; arrange persistence before relying on stored data.

@@ -20,39 +20,47 @@ from .auth_limits import allow_request
 User=get_user_model()
 
 def role(user):
+    """Resolve the authenticated user's role; only superusers qualify as administrators."""
     if not user.is_authenticated: return "guest"
     if user.is_staff and user.is_superuser: return "admin"
     return getattr(getattr(user,"smart_profile",None),"role","shopper")
 
 def identity(user):
+    """Serialize the current account without exposing credentials."""
     if not user.is_authenticated: return None
     return {"id":user.pk,"name":user.first_name or user.get_username(),"email":user.email,"role":role(user)}
 
 def text_field(data,key,limit,required=True):
+    """Validate and trim a bounded string from a JSON object."""
     v=data.get(key,"")
     if not isinstance(v,str) or len(v.strip())>limit or (required and not v.strip()):
         raise ValueError("Invalid "+key.replace("_"," ")+".")
     return v.strip()
 
 def email_field(data):
+    """Normalize and validate an email address."""
     email=text_field(data,"email",150).lower()
     validate_email(email)
     return email
 
+# Return the shared JSON error response with the requested HTTP status.
 def reject(message,status): return error(message,status)
 
 def retailer_only(request):
+    """Check whether the current account is a retailer."""
     return role(request.user)=="retailer"
 
 @never_cache
 @require_GET
 @ensure_csrf_cookie
 def me(request):
+    """Return account identity, feature flags and release marker; initialize CSRF."""
     return JsonResponse({"user":identity(request.user),"sandbox":settings.SAAS_SANDBOX,"registration_enabled":settings.SAAS_REGISTRATION_ENABLED,"release":"saas-beta-1.6"})
 
 @never_cache
 @require_POST
 def register(request):
+    """Validate a public signup, create the user and role atomically, and start a session."""
     if not settings.SAAS_REGISTRATION_ENABLED: return reject("Registration is disabled on this server.",503)
     if request.user.is_authenticated: return reject("Sign out before registering.",409)
     if not allow_request("register"): return reject("Too many registration attempts. Try again later.",429)
@@ -82,6 +90,7 @@ def register(request):
 @never_cache
 @require_POST
 def signin(request):
+    """Authenticate an email/password pair subject to login throttling."""
     if not allow_request("login"): return reject("Too many login attempts. Try again later.",429)
     try:
         d=payload(request); email=email_field(d); password=d.get("password")
@@ -100,22 +109,26 @@ def signin(request):
 @never_cache
 @require_POST
 def signout(request):
+    """End the authenticated session."""
     logout(request)
     return JsonResponse({"user":None})
 
 def sub_info(owner):
+    """Serialize the stored subscription and derive expiration from today's date."""
     s=RetailSubscription.objects.filter(owner=owner).first()
     if not s: return None
     return {"plan":s.plan,"interval":s.interval,"cohort":s.cohort,"amount_cents":s.amount_cents,
             "status":s.status if s.ends_at>timezone.localdate() else "expired","ends_at":s.ends_at.isoformat()}
 
 def active(owner):
+    """Return the subscription only when its effective status is active."""
     s=sub_info(owner)
     return s if s and s["status"]=="active" else None
 
 @never_cache
 @require_GET
 def retailer(request):
+    """Return the retailer's own stores, order totals, payment history and plan options."""
     if not retailer_only(request): return reject("Retailer account required.",403)
     stores=Store.objects.filter(owner=request.user).order_by("id")
     orders=RetailOrder.objects.filter(store__owner=request.user)
@@ -128,6 +141,7 @@ def retailer(request):
 @never_cache
 @require_POST
 def store(request):
+    """Create an owned store; additional stores require an active Max subscription."""
     if not retailer_only(request): return reject("Retailer account required.",403)
     try:
         d=payload(request); name=text_field(d,"name",120)
@@ -144,6 +158,7 @@ def store(request):
 @never_cache
 @require_POST
 def order(request):
+    """Create an owned order record or change its recorded outcome."""
     if not retailer_only(request): return reject("Retailer account required.",403)
     try:
         d=payload(request)
@@ -168,6 +183,7 @@ def order(request):
 @never_cache
 @require_POST
 def subscription(request):
+    """Record an idempotent sandbox purchase or cancel the account subscription."""
     if not retailer_only(request): return reject("Retailer account required.",403)
     try:
         d=payload(request)
@@ -200,6 +216,7 @@ def subscription(request):
 @never_cache
 @require_GET
 def staff(request):
+    """Return platform-wide account and sandbox payment statistics to superusers."""
     if role(request.user)!="admin": return reject("Administrator access required.",403)
     return JsonResponse({"counts":{"retailers":AccountProfile.objects.filter(role="retailer").count(),"shoppers":AccountProfile.objects.filter(role="shopper").count(),
         "stores":Store.objects.count(),"tracked_orders":RetailOrder.objects.count(),"sandbox_payments":PaymentRecord.objects.count()},

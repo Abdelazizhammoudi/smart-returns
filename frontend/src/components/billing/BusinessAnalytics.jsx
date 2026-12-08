@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {euro,perMonth,safeNum} from './format';
+/** Model hypothetical SaaS revenue and contribution using editable package counts. */
 export function BusinessAnalytics({plans}) {
   const [counts,setCounts]=useState([70,25,5]);
   const [cohort,setCohort]=useState('2027');

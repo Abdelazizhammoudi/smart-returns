@@ -7,6 +7,7 @@ from django.utils.crypto import salted_hmac
 from .models import AuthBucket
 
 def consume(scope, identifier, limit, seconds):
+    """Consume one attempt from a bounded, shared HMAC-keyed time window."""
     if not settings.SAAS_THROTTLE:
         return True
     now=timezone.now()
@@ -22,6 +23,7 @@ def consume(scope, identifier, limit, seconds):
     return True
 
 def allow_request(action, email=None):
+    """Apply global and per-account authentication attempt limits."""
     # Global ceiling protects the free instance without trusting caller-supplied proxy headers.
     if email is None:
         AuthBucket.objects.filter(expires_at__lte=timezone.now()).delete()

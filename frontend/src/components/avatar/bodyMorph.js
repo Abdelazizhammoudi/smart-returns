@@ -1,5 +1,6 @@
 // Artist-created HM08 geometry and measurement targets; approximate coefficients, not calibrated anthropometry.
 export const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+/** Estimate approximate body dimensions and clamp optional measurements to limits. */
 export function estimateBody(height,weight,values={}){
  const h=clamp(Number(height)||175,100,230),w=clamp(Number(weight)||70,30,250);
  const scale=Math.sqrt(w/75)*Math.pow(h/180,.25);
@@ -10,6 +11,7 @@ export function estimateBody(height,weight,values={}){
 }
 
 export const reference={chest:94,waist:88,hips:98,shoulder:44,thigh:56,inseam:78};
+/** Validate mesh and sparse morph data before converting it to typed arrays. */
 export function decodeAsset(a){
  if(a.version!==1||a.positions.length%3||a.materials.length!==a.positions.length/3||a.triangles.length%3||a.materials.length>=65536)throw Error('Invalid avatar asset.');
  const positions=Float32Array.from(a.positions,v=>v/a.positionScale);
@@ -25,12 +27,14 @@ export function decodeAsset(a){
  }
  return {positions,indices,materials:a.materials,targets:a.targets,deltaScale:a.deltaScale};
 }
+/** Map approximate measurements onto bounded anatomical target weights. */
 export function morphWeights(body){
  const w={};for(const k of ['chest','waist','hips','shoulder','thigh'])w[k]=clamp(((Number(body[k])||reference[k])/reference[k]-1)*3,-1.3,1.3);
  const relative=(Number(body.inseam)||78)/78 / ((Number(body.height)||175)/175)-1;
  w.upperleg=clamp(relative*1.6,-1,1);w.lowerleg=w.upperleg;
  return w;
 }
+/** Apply the sparse targets and normalize the model to the requested height. */
 export function deform(asset,body){
  const pos=new Float32Array(asset.positions),weights=morphWeights(body);
  for(const [key,value] of Object.entries(weights)){
@@ -44,6 +48,7 @@ export function deform(asset,body){
  for(let i=0;i<pos.length;i+=3){pos[i]*=scale;pos[i+1]=(pos[i+1]-bottom)*scale;pos[i+2]=(pos[i+2]-.5)*scale}
  return {positions:pos,height};
 }
+/** Accumulate triangle normals to produce smooth per-vertex shading. */
 export function normalsFor(positions,indices){
  const n=new Float32Array(positions.length);
  for(let t=0;t<indices.length;t+=3){
@@ -58,6 +63,7 @@ export function normalsFor(positions,indices){
 }
 const rgb=hex=>[parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255];
 const fit={good:'#39866e',tight:'#bc5351',loose:'#c38b3b',short:'#bc5351',long:'#c38b3b'};
+/** Assign base clothing and fit-zone colors using the reference mesh. */
 export function vertexColors(asset,category,zones=[]){
  const colors=new Float32Array(asset.positions.length),byZone=Object.fromEntries((zones||[]).map(z=>[z.zone,fit[z.status]]));
  for(let j=0;j<asset.materials.length;j++){

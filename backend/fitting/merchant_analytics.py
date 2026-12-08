@@ -8,6 +8,7 @@ from .models import RetailOrder
 from .saas import retailer_only, reject, active
 
 def metrics(query):
+    """Aggregate observed orders, returns, pending outcomes and returned value."""
     return query.aggregate(orders=Count("id"), kept=Count("id",filter=Q(status="kept")),
         returned=Count("id",filter=Q(status="returned")),pending=Count("id",filter=Q(status="placed")),
         returned_value_cents=Sum("amount_cents",filter=Q(status="returned"),default=0))
@@ -15,6 +16,7 @@ def metrics(query):
 @never_cache
 @require_GET
 def analytics(request):
+    """Return subscription-gated monthly and store-level analytics for the current retailer."""
     if not retailer_only(request):
         return reject("Retailer account required.",403)
     sub=active(request.user)

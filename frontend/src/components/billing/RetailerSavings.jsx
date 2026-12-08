@@ -1,6 +1,7 @@
 import React,{useState} from 'react';
 import {euro,perMonth,safeNum} from './format';
 
+/** Estimate hypothetical return-handling savings after the subscription cost. */
 export function RetailerSavings({plans}) {
   const [avoided,setAvoided]=useState(3);
   const [cost,setCost]=useState(19);

@@ -32,3 +32,9 @@ overwritten, but demo product metadata is reset. Local development settings
 remain unchanged. Admin provisioning is deliberately not automatic.
 
 See https://render.com/docs/free and https://render.com/docs/blueprint-spec.
+
+## Current hosted beta (v1.6)
+
+The existing service is https://smart-returns.onrender.com/ and is connected to `deploy/render-free` with Docker auto-deploy. Do not create a replacement database or paid resources. The current public beta uses `SAAS_PUBLIC_BETA=1`, `SAAS_REGISTRATION_ENABLED=1`, and `SAAS_SANDBOX=1`. Never commit secret values or live payment credentials. Hosted database access remains restricted. The last confirmed database expiration date is 7 January 2027; check Render for any changes and plan a persistent database before production use.
+
+After a push, inspect Render build logs for the four avatar tests, Django tests and Vite build. Then verify migrations, service health and the intended commit. Smoke-test public registration with synthetic accounts, retailer ownership, a Standard widget with no avatar, Pro/Max 3D preview, order import and support. A Live status confirms infrastructure health, not all browser workflows. For a failed release, inspect logs before modifying configuration, and preserve the existing database. Avoid deploying destructive migrations without a backup.

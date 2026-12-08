@@ -1,4 +1,4 @@
-"""Production settings for the hosted university demo."""
+"""Hosted SaaS beta settings: PostgreSQL, secure cookies and explicit sandbox opt-ins."""
 import os
 import dj_database_url
 
@@ -39,7 +39,7 @@ SAAS_LEGACY_DEMO = False
 # Explicit opt-in for isolated staging; do not allow public registration by default.
 SAAS_REGISTRATION_ENABLED = os.environ.get("SAAS_REGISTRATION_ENABLED", "0") == "1"
 
-# Test accounts are allowlisted; no public unrestricted signup in this release.
+# Public beta registration is explicitly enabled; otherwise require an allowlist.
 SAAS_PUBLIC_BETA = os.environ.get("SAAS_PUBLIC_BETA","0") == "1"
 SAAS_REGISTRATION_ENABLED = SAAS_REGISTRATION_ENABLED and (SAAS_PUBLIC_BETA or bool(SAAS_TEST_EMAILS))
 SAAS_RESTRICT_SIGNUP = not SAAS_PUBLIC_BETA

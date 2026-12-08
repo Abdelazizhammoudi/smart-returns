@@ -1,6 +1,7 @@
 import React from 'react';
 import {amount,euro,isCurrent,paths} from './format';
 
+/** Review the legacy plan selection and submit a simulated checkout. */
 export function Checkout({plans,sub,query,go,act,busy}) {
   const locked=isCurrent(sub);
   const plan=plans.find(p=>p.id===query.get('plan'));

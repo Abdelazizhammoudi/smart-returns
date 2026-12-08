@@ -11,6 +11,7 @@ from .widget_settings import effective_settings
 from .views import payload, error, variant
 
 def resolve(store_id,product_id):
+    """Find a published product and verify its store has an eligible plan."""
     product=Product.objects.filter(pk=product_id,store_id=store_id,published=True).select_related("store__owner").first()
     if product is None: return None,None
     plan=store_plan(product.store)
@@ -20,6 +21,7 @@ def resolve(store_id,product_id):
 @require_GET
 @ensure_csrf_cookie
 def detail(request,store_id,product_id):
+    """Return the public product chart and effective widget capabilities."""
     product,plan=resolve(store_id,product_id)
     if not product: return error("This fitting widget is unavailable.",404)
     return JsonResponse({"store":product.store.name,"plan":plan,"product":{"id":product.pk,"name":product.name,
@@ -29,6 +31,7 @@ def detail(request,store_id,product_id):
 @never_cache
 @require_POST
 def advice(request,store_id,product_id):
+    """Calculate a product-specific fit recommendation without persisting shopper measurements."""
     product,plan=resolve(store_id,product_id)
     if not product: return error("This fitting widget is unavailable.",404)
     try:

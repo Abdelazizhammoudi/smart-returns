@@ -5,6 +5,7 @@ import {RetailerSavings} from './billing/RetailerSavings';
 import {BusinessAnalytics} from './billing/BusinessAnalytics';
 import './pricing.css';
 
+/** Load the legacy plan catalog for a simulated business workspace. */
 function PlanData({children}) {
   const [plans,setPlans]=useState(null);
   const [error,setError]=useState('');
@@ -20,6 +21,7 @@ function PlanData({children}) {
   return children(plans);
 }
 
+/** Render the previous demo's retailer or management workspace. */
 export function RoleWorkspace({view,pathname,products,onNavigate}) {
   const management=view==='management';
   const savings=pathname==='/retailer/savings/';

@@ -13,6 +13,7 @@ from .views import payload, error
 @never_cache
 @require_GET
 def catalog(request):
+    """List the authenticated retailer's own products and garment size charts."""
     if not retailer_only(request):
         return reject("Retailer account required.",403)
     products=Product.objects.filter(store__owner=request.user).prefetch_related("sizes").order_by("id")[:200]
@@ -23,6 +24,7 @@ def catalog(request):
 @never_cache
 @require_POST
 def catalog_action(request):
+    """Create products, maintain size charts, or publish and unpublish owned widgets."""
     if not retailer_only(request):
         return reject("Retailer account required.",403)
     try:

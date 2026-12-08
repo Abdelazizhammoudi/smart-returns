@@ -53,6 +53,7 @@ class Product(models.Model):
         ]
 
     def clean(self):
+        """Prevent category changes while existing size charts would become invalid."""
         super().clean()
         if self.pk and self.sizes.exists():
             previous_category = (
@@ -102,6 +103,7 @@ class ProductSize(models.Model):
         ordering = ["id"]
 
     def clean(self):
+        """Validate the dimensions against the product category before saving."""
         super().clean()
         if self.product_id:
             try:
@@ -135,12 +137,18 @@ class Feedback(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+# Account identity and subscription ledger.
 class AccountProfile(models.Model):
+    """Associate a public user with the shopper or retailer role."""
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="smart_profile")
     role = models.CharField(max_length=12,choices=[("shopper","Shopper"),("retailer","Retailer")])
     created_at = models.DateTimeField(auto_now_add=True)
 
+
 class RetailSubscription(models.Model):
+    """Store the current account-wide sandbox subscription and expiry."""
+
     owner = models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="retail_subscription")
     plan = models.CharField(max_length=12)
     cohort = models.CharField(max_length=8)
@@ -150,7 +158,10 @@ class RetailSubscription(models.Model):
     ends_at = models.DateField()
     updated_at = models.DateTimeField(auto_now=True)
 
+
 class PaymentRecord(models.Model):
+    """Record an idempotent simulated subscription transaction in euro cents."""
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="subscription_payments")
     plan = models.CharField(max_length=12)
     interval = models.CharField(max_length=8)
@@ -160,7 +171,11 @@ class PaymentRecord(models.Model):
     reference = models.CharField(max_length=64,unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+
+# External merchant purchases and return outcomes.
 class RetailOrder(models.Model):
+    """Track an external merchant order using a pseudonymous customer reference."""
+
     store = models.ForeignKey(Store,on_delete=models.PROTECT,related_name="tracked_orders")
     external_ref = models.CharField(max_length=100)
     buyer_ref = models.CharField(max_length=100,blank=True,help_text="Pseudonymous reference from the retailer, not an email address.")
@@ -179,7 +194,10 @@ class AuthBucket(models.Model):
     expires_at = models.DateTimeField(db_index=True)
 
 
+# Persistent retailer support conversations.
 class SupportTicket(models.Model):
+    """Persist one retailer support request and its queue status."""
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="support_tickets")
     subject = models.CharField(max_length=120)
     priority = models.BooleanField(default=False)
@@ -187,7 +205,10 @@ class SupportTicket(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+
 class SupportMessage(models.Model):
+    """Persist a retailer or administrator message in a support thread."""
+
     ticket = models.ForeignKey(SupportTicket,on_delete=models.CASCADE,related_name="messages")
     sender = models.CharField(max_length=12,choices=[("retailer","Retailer"),("admin","Support")])
     text = models.TextField(max_length=2000)

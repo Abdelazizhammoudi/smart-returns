@@ -7,16 +7,19 @@ import {MerchantAnalytics} from './MerchantAnalytics';
 import {WidgetSettings} from './WidgetSettings';
 import {UpgradeInvite} from './UpgradeInvite';
 import {SupportCenter} from './SupportCenter';
+/** Summarize actual recorded orders, including pending, kept and returned outcomes. */
 function ReturnSummary({counts}){
  const total=counts.total||0, returned=counts.returned||0, kept=counts.kept||0, pending=total-returned-kept, pct=total?returned/total*100:0, keptPct=total?kept/total*100:0;
  return <section className="panel"><div className="tool-heading"><h2>Recorded order outcomes</h2><small>All recorded dates · actual entered data</small></div><div className="bill-grid stats"><div><small>Tracked orders</small><strong>{total}</strong></div><div><small>Returned / all tracked</small><strong>{pct.toFixed(1)}%</strong></div><div><small>Distinctly kept</small><strong>{kept}</strong></div></div><div className="return-summary"><svg viewBox="0 0 120 120" role="img" aria-label={'Recorded return rate '+pct.toFixed(1)+' percent'}><circle cx="60" cy="60" r="44" stroke="#dfe6e2" fill="none" strokeWidth="17"/><circle cx="60" cy="60" r="44" stroke="#40826e" fill="none" strokeWidth="17" pathLength="100" strokeDasharray={keptPct+' '+(100-keptPct)} transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="44" stroke="#bf6b53" fill="none" strokeWidth="17" pathLength="100" strokeDasharray={pct+' '+(100-pct)} strokeDashoffset={-keptPct} transform="rotate(-90 60 60)"/><text x="60" y="58" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#203a32">{pct.toFixed(0)}%</text><text x="60" y="73" textAnchor="middle" fontSize="10" fill="#61776d">returned</text></svg><Table headers={['Order status','Count']} rows={[[ 'Kept',kept],['Returned',returned],['Pending / placed',pending]]}/></div><p className="bill-note">Pending orders are included in the denominator. This is not a measured reduction caused by Smart Returns.</p></section>
 }
+/** Render account-owned retailer tools with navigation based on the active subscription. */
 export function RetailerDashboard({user,go,initialTab='overview'}){
  const {data,error,loading,reload,setError}=useData('saas/retailer');
  const [tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[storeName,setStoreName]=useState(''),[storeId,setStoreId]=useState(''),[ref,setRef]=useState(''),[buyer,setBuyer]=useState(''),[amount,setAmount]=useState(''),[ordered,setOrdered]=useState(localDate),[period,setPeriod]=useState('monthly'),[choice,setChoice]=useState(null);
  const requestKey=useRef(null);
  useEffect(()=>{setTab(initialTab)},[initialTab]);
  useEffect(()=>{if(data&&!data.stores.some(s=>String(s.id)===storeId))setStoreId(String(data.stores[0]?.id||''))},[data,storeId]);
+ /** Submit an account mutation, display its status and refresh the retailer records. */
  async function mutate(path,body,success){setBusy(true);setError('');setNotice('');try{await api('saas/'+path,body);setNotice(success);await reload();return true}catch(e){setError(e.message);return false}finally{setBusy(false)}}
  if(!data)return <><PageTitle label="RETAILER" title="Your workspace" desc="Store, orders and billing"/><Message error={error}/>{loading&&<p role="status">Loading…</p>}<button className="bill-secondary" onClick={reload}>Refresh</button></>;
  const active=data.subscription?.status==='active', cohort=data.subscription?.cohort||(new Date().getFullYear()<=2027?'2027':'2028+');

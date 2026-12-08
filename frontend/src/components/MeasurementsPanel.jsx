@@ -2,6 +2,7 @@ import React from 'react';
 import { guidance, labels } from '../config/fit';
 
 /** Collects garment, body measurement, and preferred-fit inputs from the shopper. */
+/** Render the legacy category-specific body measurement form. */
 export function MeasurementsPanel({
   products,
   product,

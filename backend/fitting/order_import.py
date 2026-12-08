@@ -16,6 +16,7 @@ COLUMNS=("external_ref","buyer_ref","amount_eur","ordered_at","status")
 STATUSES=("placed","kept","returned")
 
 def parse_orders(raw):
+    """Validate every CSV row and normalize it into a merchant order record."""
     if not isinstance(raw,str) or not raw.strip() or len(raw)>30000:
         raise ValueError("Provide CSV text up to 30,000 characters.")
     reader=csv.DictReader(io.StringIO(raw.lstrip("\ufeff")),strict=True)
@@ -48,6 +49,7 @@ def parse_orders(raw):
 @never_cache
 @require_POST
 def import_orders(request):
+    """Import validated orders atomically into an owned store and skip existing references."""
     if not retailer_only(request): return reject("Retailer account required.",403)
     try:
         data=payload(request)

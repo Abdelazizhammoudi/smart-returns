@@ -1,4 +1,5 @@
 import React from 'react';
+/** Visualize fictional baseline and comparison order outcomes for the original demo. */
 export function ReturnCharts({stats:s}){
  const before=s.before/s.orders*100,after=s.after/s.orders*100;
  return <div className="return-charts">

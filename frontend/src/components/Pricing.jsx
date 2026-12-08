@@ -6,6 +6,7 @@ import {Account,Payment,Pilot} from './billing/Account';
 import {paths} from './billing/format';
 import './pricing.css';
 
+/** Coordinate the legacy session-based billing pages. */
 export function Pricing({route,onNavigate}) {
   const [plans,setPlans]=useState([]);
   const [sub,setSub]=useState(null);
@@ -23,7 +24,9 @@ export function Pricing({route,onNavigate}) {
     return ()=>{cancelled=true};
   },[retry]);
 
+  /** Clear transient notices before navigating to another billing page. */
   function go(next) {setNotice(null);setError('');onNavigate(next)}
+  /** Submit a legacy billing action and update the simulated subscription. */
   async function act(action,extra={},options={}) {
     setBusy(true);setError('');setNotice(null);
     try {

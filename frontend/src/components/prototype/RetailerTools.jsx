@@ -6,14 +6,18 @@ import './prototype.css';
 const euro=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n);
 const langs={en:'English',it:'Italiano',fr:'Français',es:'Español',de:'Deutsch',pt:'Português',ar:'العربية'};
 const sections=[['basic_stats','Return statistics','Standard'],['analytics','Category analytics','Pro'],['colors','Widget customization','Pro'],['stores','Multiple stores','Max'],['api','Integration API','Max'],['report','Monthly savings report','Max'],['onboarding','Onboarding checklist','Max']];
+/** Render the previous session-based retailer tools; the SaaS dashboard supersedes this component. */
 export function RetailerTools({products,go}){
  const [profile,setProfile]=useState(null),[stats,setStats]=useState(null),[report,setReport]=useState(null),[integration,setIntegration]=useState(null);
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[name,setName]=useState(''),[message,setMessage]=useState(''),[channel,setChannel]=useState('email'),[tab,setTab]=useState('stats');
  useEffect(()=>{api('prototype/profile').then(setProfile).catch(e=>setError(e.message))},[]);
  const e=profile?.entitlement,w=profile?.workspace,has=k=>e?.features.includes(k);
  useEffect(()=>{if(!e?.features.includes('basic_stats'))return;let live=true;setStats(null);api('prototype/stats').then(d=>{if(live)setStats(d)}).catch(e=>{if(live)setError(e.message)});return()=>{live=false}},[e?.plan,w?.selected]);
+ /** Submit a legacy workspace mutation and refresh its session state. */
  async function act(action,value,extra={}){setBusy(true);setError('');try{const d=await api('prototype/tools',{action,value,...extra});setProfile(d);if(action==='add_store'||action==='select_store'){setReport(null);setIntegration(null)}if(action==='add_store')setName('');if(action==='ticket')setMessage('')}catch(e){setError(e.message)}finally{setBusy(false)}}
+ /** Fetch a legacy preview resource and update its display state. */
  async function load(path,set){setBusy(true);setError('');try{set(await api(path))}catch(e){setError(e.message)}finally{setBusy(false)}}
+ /** Export the explicitly illustrative legacy savings report. */
  function download(){if(!report)return;const csv='metric,value\nperiod,Illustrative month\norders,'+report.orders+'\navoided_returns,'+report.avoided+'\ngross_eur,'+report.gross_eur+'\nsubscription_monthly_eur,'+report.subscription_monthly_eur+'\nnet_eur,'+report.net_eur+'\n';const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='smart-returns-demo-report.csv';a.click();URL.revokeObjectURL(url)}
  return <div className="prototype-shell">{error&&<div className="alert" role="alert">{error}</div>}
  {!profile?<p>Loading package permissions…</p>:<>

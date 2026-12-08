@@ -4,10 +4,12 @@ import {createRenderer} from './renderer';
 import './avatar.css';
 
 let cached;
+/** Fetch and decode the pinned anatomical asset once; allow retry after failure. */
 function loadMesh(){
  if(!cached)cached=fetch('/avatars/human-hm08-v1.json').then(r=>{if(!r.ok)throw Error('Human model unavailable.');return r.json()}).then(decodeAsset).catch(e=>{cached=null;throw e});
  return cached;
 }
+/** Render a live, rotatable mannequin with WebGL and accessible controls. */
 export function HumanAvatar({body,category,zones}){
  const canvas=useRef(null),renderer=useRef(null),current=useRef({...body}),latest=useRef({body,category,zones}),drag=useRef(null),raf=useRef(0),repaint=useRef(()=>{});
  const [ready,setReady]=useState(false),[error,setError]=useState(''),[angle,setAngle]=useState(0),[zoom,setZoom]=useState(1);
@@ -18,10 +20,12 @@ export function HumanAvatar({body,category,zones}){
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   loadMesh().then(asset=>{
    if(!live)return;
+   /** Initialize or restore graphics resources and configure on-demand animation. */
    function setup(){
     renderer.current?.dispose();
     const r=createRenderer(el,asset.indices);renderer.current=r;
     let lastShape='',lastColor='',height=1.75;
+    /** Interpolate body shape, update changed geometry/colors and draw the latest view. */
     function frame(){
      raf.current=0;
      if(!live)return;
@@ -51,6 +55,7 @@ export function HumanAvatar({body,category,zones}){
   return()=>{live=false;cancelAnimationFrame(raf.current);raf.current=0;repaint.current=()=>{};ro?.disconnect();if(contextLost)el.removeEventListener('webglcontextlost',contextLost);if(contextRestored)el.removeEventListener('webglcontextrestored',contextRestored);renderer.current?.dispose();renderer.current=null};
  },[]);
  useEffect(()=>{repaint.current()},[body,category,zones,angle,zoom,ready]);
+ /** Rotate the view by a relative angle and wrap it to the supported range. */
  function turn(delta){setAngle(a=>((a+delta+540)%360)-180)}
  return <div className="human-avatar">
   <div className="avatar-stage"><div className="avatar-axis"><span>LIVE MODEL</span><span>{Math.round(body.height)} cm</span></div>

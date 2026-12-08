@@ -13,6 +13,7 @@ COLORS=("#245943","#263f69","#6b344f","#643e23","#333333")
 LANGUAGES=("en","it","fr","es","de","pt","ar")
 
 def effective_settings(store,plan):
+    """Derive allowed branding, languages and avatar availability from the effective plan."""
     languages=list(LANGUAGES if plan=="max" else ("en","it") if plan=="pro" else ("en",))
     advanced=plan in ("pro","max")
     return {"color":store.widget_color if advanced and store.widget_color in COLORS else DEFAULT_COLOR,
@@ -23,6 +24,7 @@ def effective_settings(store,plan):
 @never_cache
 @require_http_methods(["GET","POST"])
 def configuration(request,store_id):
+    """Read or update a retailer-owned store's permitted widget settings."""
     if not retailer_only(request):
         return reject("Retailer account required.",403)
     store=Store.objects.filter(pk=store_id,owner=request.user).first()

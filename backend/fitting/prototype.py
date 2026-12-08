@@ -11,6 +11,7 @@ from .models import Product
 from .engine import RULES, LIMITS, recommend, number, PREFERENCES
 
 def workspace(request):
+    """Return the legacy preview settings and permitted support options."""
     saved = request.session.get(WORK) or {}
     e = entitlement(request)
     stores = saved.get("stores", ["Studio Essentials (demo)"]) if "stores" in e["features"] else ["Studio Essentials (demo)"]
@@ -27,12 +28,15 @@ def workspace(request):
 @require_GET
 @ensure_csrf_cookie
 def profile(request):
+    """Expose the current preview entitlement and workspace."""
     return JsonResponse({"entitlement": entitlement(request), "workspace": workspace(request), "mode": "simulation"})
 
 def deny(request, feature):
+    """Check whether a capability is absent from the current entitlement."""
     return feature not in entitlement(request)["features"]
 
 def sample_reviews(sizes):
+    """Generate fictional kept-size examples for demonstration only."""
     rows = []
     profiles = [(163,53),(178,73),(187,87),(193,101)]
     offsets = [(-5,-6),(-2,-3),(0,0),(2,3),(5,5)]
@@ -44,6 +48,7 @@ def sample_reviews(sizes):
 
 @require_POST
 def advise(request):
+    """Recommend a sample-catalog size and return entitled fit details."""
     try:
         data=payload(request)
         e=entitlement(request)
@@ -93,6 +98,7 @@ def advise(request):
         return error(exc)
 
 def statistics(request):
+    """Construct an explicitly fictional return comparison."""
     settings=workspace(request)
     index=settings["stores"].index(settings["selected"])
     orders=300+index*100
@@ -105,6 +111,7 @@ def statistics(request):
 
 @require_GET
 def stats(request):
+    """Expose legacy sample statistics only to eligible demo users."""
     if request.user.is_authenticated:
         return error("Use the account dashboard for recorded order statistics.",403)
     if deny(request,"basic_stats"):
@@ -116,6 +123,7 @@ def stats(request):
 
 @require_GET
 def integration(request):
+    """Return a gated legacy integration sample, not a live store connection."""
     if request.user.is_authenticated:
         return error("Store integration is not configured for this account.",403)
     if deny(request,"api"):
@@ -126,6 +134,7 @@ def integration(request):
 
 @require_GET
 def report(request):
+    """Calculate a fictional savings scenario for the legacy preview."""
     if request.user.is_authenticated:
         return error("Use recorded order data in the account dashboard.",403)
     if deny(request,"report"):
@@ -139,6 +148,7 @@ def report(request):
 
 @require_POST
 def tools(request):
+    """Validate and apply a supported legacy preview configuration action."""
     try:
         data=payload(request)
         action=data.get("action")

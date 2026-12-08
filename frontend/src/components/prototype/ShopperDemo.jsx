@@ -13,6 +13,7 @@ const words={
  pt:['Encontre seu tamanho','Altura (cm)','Peso (kg)','Recomendar tamanho','Tamanho recomendado','Grátis para clientes'],
  ar:['اعثر على مقاسك','الطول (سم)','الوزن (كغ)','اقترح المقاس','المقاس المقترح','مجاني للمتسوقين']
 };
+/** Render the explicitly synthetic sample-catalog fitting preview and gated avatar. */
 export function ShopperDemo({products,go,user}){
  const [profile,setProfile]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [id,setId]=useState(products[0]?.id),[height,setHeight]=useState(175),[weight,setWeight]=useState(70);
@@ -25,8 +26,11 @@ export function ShopperDemo({products,go,user}){
  const liveBody=estimateBody(height,weight,pro&&details?values:{});
  const lang=profile?.workspace.language||'en',t=words[lang]||words.en;
  const chosen=result?.variants?.find(v=>v.variant_id===selected);
+ /** Remove the previous recommendation, selected variant and feedback status. */
  function clear(){setResult(null);setSelected(null);setFeedback('')}
+ /** Request an explained sample recommendation using the current allowed measurements. */
  async function calculate(e){e.preventDefault();setBusy(true);setError('');clear();try{const measurements=pro&&details?Object.fromEntries(Object.entries(values).filter(([k,v])=>product.required_measurements.includes(k)&&v!=='').map(([k,v])=>[k,Number(v)])):{};const r=await api('prototype/advise',{product_id:product.id,height:Number(height),weight:Number(weight),measurements,preference});setResult(r);setSelected(r.variant_id)}catch(e){setError(e.message)}finally{setBusy(false)}}
+ /** Save the selected sample size's anonymous fit feedback. */
  async function send(outcome){try{await api('feedback',{variant_id:selected,outcome});setFeedback('Fit feedback recorded.')}catch(e){setFeedback(e.message)}}
  if(!product)return <p>No demo products available.</p>;
  return <div className="prototype-shell" style={{'--widget-color':profile?.workspace.color||'#245943'}}>

@@ -21,10 +21,12 @@ HELP={
     "widget":"Pro and Max can save a color and language for an individual store in Widget settings. Max also supports multiple stores.",
 }
 def current_plan(user):
+    """Resolve a retailer's currently active package."""
     sub=active(user)
     return sub["plan"] if sub else None
 
 def serialize(ticket,staff=False,detail=False):
+    """Return ticket metadata and optionally the bounded message thread."""
     data={"id":ticket.pk,"subject":ticket.subject,"status":ticket.status,"priority":ticket.priority,
           "created_at":ticket.created_at,"updated_at":ticket.updated_at}
     if staff: data["owner"]=ticket.owner.email
@@ -32,15 +34,18 @@ def serialize(ticket,staff=False,detail=False):
     return data
 
 def authorized(request):
+    """Allow retailer accounts and privileged administrators only."""
     return role(request.user) in ("retailer","admin")
 
 def scope(request):
+    """Limit queries to the ticket owner unless the caller is an administrator."""
     q=SupportTicket.objects.select_related("owner")
     return q if role(request.user)=="admin" else q.filter(owner=request.user)
 
 @never_cache
 @require_http_methods(["GET","POST"])
 def tickets(request):
+    """List scoped support requests or create a plan-authorized ticket."""
     if not authorized(request):return reject("Retailer or administrator account required.",403)
     staff=role(request.user)=="admin"
     if request.method=="GET":
@@ -64,6 +69,7 @@ def tickets(request):
 @never_cache
 @require_http_methods(["GET","POST"])
 def ticket_detail(request,ticket_id):
+    """Read, reply to or close a permitted ticket using transactional updates."""
     if not authorized(request):return reject("Retailer or administrator account required.",403)
     staff=role(request.user)=="admin"
     if request.method=="GET":
@@ -94,6 +100,7 @@ def ticket_detail(request,ticket_id):
 @never_cache
 @require_POST
 def assistant(request):
+    """Return predefined help for Pro and Max retailers; no AI service is called."""
     if role(request.user)!="retailer" or current_plan(request.user) not in ("pro","max"):
         return reject("The guided support assistant requires Pro or Max.",403)
     try:
