@@ -18,11 +18,13 @@ function App(){
  function signed(u){setUser(u);setAuthVersion(x=>x+1);go(u.role==='retailer'?'/dashboard/':u.role==='admin'?'/staff/':'/account/')}
  /** End the server session, refresh CSRF and return to the public fitting room. */
  async function signout(){try{await api('saas/logout',{});setUser(null);setAuthVersion(x=>x+1);await api('saas/me');go('/')}catch(e){setError(e.message)}}
+ // Public product URLs bypass sign-in; protected routes below require the correct role.
  const widget=route.match(/^\/widget\/(\d+)\/(\d+)\/$/);
  const isAuth=['/login/','/register/','/register/retailer/'].includes(route);
  const isStaff=route.startsWith('/staff/')||route.startsWith('/management/');
  const isRetail=route.startsWith('/dashboard/')||route.startsWith('/retailer/')||route.startsWith('/pricing/subscription/')||route.startsWith('/pricing/payment/');
  const isPricing=route.startsWith('/pricing/')&&!isRetail;
+ // Client routing controls presentation only; backend endpoints also enforce authorization.
  let page;
  if(widget) page=<StoreWidget key={route} storeId={widget[1]} productId={widget[2]}/>;
  else if(!ready) page=<p role="status">Loading your workspace…</p>;

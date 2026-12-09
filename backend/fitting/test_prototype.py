@@ -14,6 +14,13 @@ class PrototypeTests(TestCase):
         self.assertEqual(self.post("billing/action",{"action":"pay"}).status_code,200)
     def advice(self,**kwargs):
         return self.post("prototype/advise",{"product_id":Product.objects.get(sku="TEE-01").id,"height":175,"weight":70,**kwargs})
+    def test_presentation_default_recommends_medium(self):
+        # Regression test: the 180 cm / 75 kg sample tee must calculate size M.
+        r=self.advice(height=180,weight=75)
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.json()["recommended_size"],"M")
+        self.assertTrue(r.json()["synthetic"])
+
     def test_free_preview(self):
         self.assertEqual(self.advice().status_code,200)
         self.assertFalse(self.advice().json()["advanced"])

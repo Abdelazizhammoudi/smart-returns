@@ -61,7 +61,10 @@ def advise(request):
         if not sizes:
             raise ValueError("No available sizes.")
         rows=sample_reviews(sizes)
+        # Compare the five closest fictional examples using normalized squared distance.
+        # Dividing height by 12 and weight by 10 prevents raw units dominating the vote.
         nearest=sorted(rows,key=lambda r: ((r["height"]-h)/12)**2+((r["weight"]-w)/10)**2)[:5]
+        # Majority vote selects the size most often kept by those similar examples.
         tally=Counter(r["variant_id"] for r in nearest)
         best_id=tally.most_common(1)[0][0]
         best=next(s for s in sizes if s["id"]==best_id)
@@ -71,6 +74,7 @@ def advise(request):
             return error("Optional measurements require Pro or Max.",403)
         if not isinstance(optional,dict):
             raise ValueError("Invalid measurements.")
+        # Height and weight estimate circumferences; actual measurements can override them.
         scale=math.sqrt(w/75)*(h/180)**.25
         estimated={"height":h,"chest":94*scale,"waist":88*scale,"shoulder":44*(h/180)**.5*(w/75)**.15,
                    "hips":98*scale,"thigh":56*scale,"inseam":78*h/175}
@@ -87,6 +91,7 @@ def advise(request):
             if pref not in PREFERENCES:
                 raise ValueError("Invalid fit preference.")
             fit=recommend(product.category,body,sizes,pref)
+            # Optional measurements switch the recommendation to chart-based scoring.
             if optional:
                 result.update(recommended_size=fit["recommended_size"],variant_id=fit["recommended_variant_id"],reason_type="measurements",
                               matching_count=tally[fit["recommended_variant_id"]])

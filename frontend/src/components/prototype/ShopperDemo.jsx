@@ -16,13 +16,16 @@ const words={
 /** Render the explicitly synthetic sample-catalog fitting preview and gated avatar. */
 export function ShopperDemo({products,go,user}){
  const [profile,setProfile]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const [id,setId]=useState(products[0]?.id),[height,setHeight]=useState(175),[weight,setWeight]=useState(70);
+ // Presentation profile from slide 39. M is calculated by the API, never hard-coded.
+ const [id,setId]=useState(products[0]?.id),[height,setHeight]=useState(180),[weight,setWeight]=useState(75);
  const [details,setDetails]=useState(false),[values,setValues]=useState({}),[preference,setPreference]=useState('regular');
  const [result,setResult]=useState(null),[selected,setSelected]=useState(null),[feedback,setFeedback]=useState('');
  useEffect(()=>{api('prototype/profile').then(setProfile).catch(e=>setError(e.message))},[]);
  const product=products.find(p=>p.id===id)||products[0];
+ // Entitlements determine whether advanced measurements and the avatar are visible.
  const pro=profile?.entitlement.features.includes('avatar');
  const basic=pro;
+ // The avatar reacts locally; the server computes the authoritative size advice on submit.
  const liveBody=estimateBody(height,weight,pro&&details?values:{});
  const lang=profile?.workspace.language||'en',t=words[lang]||words.en;
  const chosen=result?.variants?.find(v=>v.variant_id===selected);

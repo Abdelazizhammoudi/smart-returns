@@ -13,6 +13,7 @@ function getCookie(name) {
  */
 /** Call a same-origin JSON endpoint; include CSRF for mutations and surface API errors. */
 export async function api(path, body) {
+  // Same-origin requests reuse Django's session cookie; writes include the CSRF token.
   const response = await fetch(
     `/api/${path}/`,
     body === undefined

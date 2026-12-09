@@ -9,9 +9,11 @@ import '../prototype/prototype.css';
 export function StoreWidget({storeId,productId}){
  const endpoint='widget/'+storeId+'/'+productId;
  const [info,setInfo]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
- const [height,setHeight]=useState('175'),[weight,setWeight]=useState('70'),[optional,setOptional]=useState(false),[values,setValues]=useState({}),[preference,setPreference]=useState('regular'),[result,setResult]=useState(null),[selected,setSelected]=useState(null);
+ // Same initial profile as the presentation preview; actual sizes depend on the merchant chart.
+ const [height,setHeight]=useState('180'),[weight,setWeight]=useState('75'),[optional,setOptional]=useState(false),[values,setValues]=useState({}),[preference,setPreference]=useState('regular'),[result,setResult]=useState(null),[selected,setSelected]=useState(null);
  useEffect(()=>{let mounted=true;api(endpoint).then(d=>{if(mounted)setInfo(d)}).catch(e=>{if(mounted)setError(e.message)}).finally(()=>{if(mounted)setLoading(false)});return()=>{mounted=false}},[endpoint]);
  const [language,setLanguage]=useState(null);
+ // Public shoppers receive only features enabled by this retailer's active plan.
  const advanced=info?.advanced===true && info?.settings?.avatar===true;
  const settings=info?.settings||{language:'en',languages:['en'],color:'#245943'};
  const locale=settings.languages.includes(language)?language:settings.language;

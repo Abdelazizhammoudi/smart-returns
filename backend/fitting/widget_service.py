@@ -8,6 +8,7 @@ def estimate_body(height,weight,category,optional=None):
     """Estimate body dimensions from height and weight and validate optional overrides."""
     h=number(height,"Height",LIMITS["height"])
     w=number(weight,"Weight",(30,250))
+    # Estimate dimensions using the same baseline as the frontend avatar.
     scale=math.sqrt(w/75)*(h/180)**.25
     raw={"height":h,"chest":94*scale,"waist":88*scale,"shoulder":44*(h/180)**.5*(w/75)**.15,
          "hips":98*scale,"thigh":56*scale,"inseam":78*h/175}
@@ -27,6 +28,7 @@ def advise_product(product,variants,plan,data):
     if optional and not advanced: raise PermissionError("Optional measurements require Pro or Max.")
     pref=data.get("preference","regular") if advanced else "regular"
     body=estimate_body(data.get("height"),data.get("weight"),product.category,optional)
+    # Unlike the fictional preview, this path ranks actual merchant size-chart variants.
     fit=recommend(product.category,body,variants,pref)
     result={"recommended_size":fit["recommended_size"],"variant_id":fit["recommended_variant_id"],
             "has_good_match":fit["has_good_match"],"advanced":advanced,"model_version":"chart-estimate-v1",

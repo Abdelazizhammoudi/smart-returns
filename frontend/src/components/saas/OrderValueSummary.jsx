@@ -1,7 +1,9 @@
 import React from 'react';
 import {euro} from './shared';
 
+// Monetary return rate uses order value, not the number of returns or net financial loss.
 export const valueRate = r => r.total_value_cents ? (100*r.returned_value_cents/r.total_value_cents).toFixed(1)+'%' : '—';
+// Average order value includes every tracked order; missing denominators display a dash.
 export const averageOrder = r => r.orders ? euro(r.total_value_cents/r.orders) : '—';
 const statuses=[
   ['kept_value_cents','Kept','#40826e'],

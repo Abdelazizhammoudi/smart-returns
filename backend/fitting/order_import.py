@@ -22,6 +22,7 @@ def parse_orders(raw):
     reader=csv.DictReader(io.StringIO(raw.lstrip("\ufeff")),strict=True)
     if reader.fieldnames!=list(COLUMNS):
         raise ValueError("CSV headers must be: "+",".join(COLUMNS))
+    # Reject duplicate references in one file before touching the database.
     seen=set()
     rows=[]
     for line,row in enumerate(reader,2):
@@ -33,6 +34,7 @@ def parse_orders(raw):
             if "@" in buyer: raise ValueError("Use pseudonymous customer references, not email addresses.")
             if ref in seen: raise ValueError("Duplicate order reference within CSV.")
             seen.add(ref)
+            # Decimal avoids floating-point rounding; persistence uses integer euro cents.
             amount=Decimal(row["amount_eur"].strip())
             if not amount.is_finite() or not 0<=amount<=1000000 or amount*100!=(amount*100).to_integral_value():
                 raise ValueError("Amount must be nonnegative EUR with at most two decimal places.")
@@ -58,6 +60,7 @@ def import_orders(request):
         if not Store.objects.filter(pk=sid,owner=request.user).exists():
             return reject("Store not found.",404)
         rows=parse_orders(data.get("csv"))
+        # Validate first, then lock the owned store and write all new records together.
         with transaction.atomic():
             store=Store.objects.select_for_update().get(pk=sid,owner=request.user)
             refs=[row["external_ref"] for row in rows]

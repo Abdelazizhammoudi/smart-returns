@@ -2,7 +2,8 @@
 export const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
 /** Estimate approximate body dimensions and clamp optional measurements to limits. */
 export function estimateBody(height,weight,values={}){
- const h=clamp(Number(height)||175,100,230),w=clamp(Number(weight)||70,30,250);
+ const h=clamp(Number(height)||180,100,230),w=clamp(Number(weight)||75,30,250);
+ // Scale reference circumferences by weight and height; this is a heuristic, not a body scan.
  const scale=Math.sqrt(w/75)*Math.pow(h/180,.25);
  const raw={height:h,chest:94*scale,waist:88*scale,shoulder:44*Math.sqrt(h/180)*Math.pow(w/75,.15),hips:98*scale,thigh:56*scale,inseam:78*h/175};
  const limits={chest:[45,200],waist:[40,200],shoulder:[25,75],hips:[45,210],thigh:[25,120],inseam:[40,115]};
@@ -30,12 +31,14 @@ export function decodeAsset(a){
 /** Map approximate measurements onto bounded anatomical target weights. */
 export function morphWeights(body){
  const w={};for(const k of ['chest','waist','hips','shoulder','thigh'])w[k]=clamp(((Number(body[k])||reference[k])/reference[k]-1)*3,-1.3,1.3);
+ // The 175 cm denominator is a geometry reference, not the shopper input default.
  const relative=(Number(body.inseam)||78)/78 / ((Number(body.height)||175)/175)-1;
  w.upperleg=clamp(relative*1.6,-1,1);w.lowerleg=w.upperleg;
  return w;
 }
 /** Apply the sparse targets and normalize the model to the requested height. */
 export function deform(asset,body){
+ // Clone the original mesh so every recalculation starts from undeformed geometry.
  const pos=new Float32Array(asset.positions),weights=morphWeights(body);
  for(const [key,value] of Object.entries(weights)){
   const rows=asset.targets[key][value>=0?0:1],amount=Math.abs(value)/asset.deltaScale;

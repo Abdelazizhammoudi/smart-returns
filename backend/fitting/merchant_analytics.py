@@ -23,10 +23,12 @@ def analytics(request):
     sub=active(request.user)
     if not sub or sub["plan"] not in ("pro","max"):
         return reject("Advanced analytics requires an active Pro or Max subscription.",403)
+    # Tenant boundary: never aggregate another retailer's orders. Pro is single-store.
     orders=RetailOrder.objects.filter(store__owner=request.user)
     if sub["plan"]=="pro":
         first=request.user.stores.order_by("id").values_list("id",flat=True).first()
         orders=orders.filter(store_id=first)
+    # Group dates by calendar month in SQL; the latest 24 groups drive the chart.
     groups=orders.annotate(month=TruncMonth("ordered_at")).values("month").annotate(
         orders=Count("id"),kept=Count("id",filter=Q(status="kept")),
         returned=Count("id",filter=Q(status="returned")),pending=Count("id",filter=Q(status="placed")),

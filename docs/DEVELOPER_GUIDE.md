@@ -64,6 +64,16 @@ The original root-level Avatar, Header, Hero, MeasurementsPanel, RecommendationP
 
 **Support:** retailer ticket → SupportTicket + SupportMessage → admin inbox → saved reply. Pro/Max guided assistant returns predefined help. Max priority is a queue flag, not a guaranteed response time. Email delivery and live agent chat are not implemented.
 
+## Presentation walkthrough
+
+- Start at `frontend/src/main.jsx`: React chooses the fitting room or account dashboard by route and role.
+- `ShopperDemo.jsx` starts at 180 cm and 75 kg, matching slide 39. On submit, `prototype.py` ranks five nearest fictional examples using normalized squared distance and majority vote; the sample T-shirt returns M. This is not a measured accuracy claim.
+- Explain `engine.py`: garment dimension minus estimated body dimension gives ease. Category-specific intervals and weighted penalties rank sizes. The public merchant widget always uses its actual garment chart, so M is not forced for arbitrary products.
+- `bodyMorph.js` estimates dimensions and morphs an artist-created mesh; `renderer.js` draws the model with WebGL. Red means tight/short, green means good modeled fit, ochre means loose/long. The 175 cm mesh/inseam reference remains unchanged by the input defaults.
+- `entitlements.py` and `store_access.py` enforce package features; Standard cannot access the avatar. `saas.py` controls account-owned stores and simulated subscriptions. No actual payments are made.
+- `order_import.py` validates CSV rows, then inserts new references atomically; `merchant_analytics.py` and `order_values.py` aggregate recorded order counts and values. `OrderValueSummary.jsx` renders the results. Returned order value is not money saved or profit.
+- `support.py` stores account-specific support conversations. The guided help is rule-based, not a live agent.
+
 ## 3. Data relationships
 
 - User 1—1 AccountProfile; User 1—N Store.

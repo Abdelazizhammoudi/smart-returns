@@ -25,6 +25,7 @@ def entitlement(request):
                 plan, status = None, "trial_expired"
         except (ValueError, KeyError, TypeError):
             plan = None
+    # Features accumulate by tier: Standard = BASE; Pro adds PRO; Max adds MAX.
     features = list(BASE) if plan in ("standard", "pro", "max") else []
     if plan in ("pro", "max"):
         features += PRO

@@ -43,8 +43,10 @@ def evaluate(category, body, variant, preference='regular'):
         # Never suggest negative ease as desirable for this non-stretch MVP.
         if kind == 'circumference': low = max(0, low)
         high = max(low + 1, high)
+        # Ease is the garment dimension minus the corresponding body dimension in cm.
         ease = garment[name] - body[name]
         state = ('short' if kind == 'length' else 'tight') if ease < low else ('long' if kind == 'length' else 'loose') if ease > high else 'good'
+        # Distance outside the acceptable interval dominates the smaller center-distance term.
         miss = max(low - ease, ease - high, 0)
         center = (low + high) / 2
         penalty += weight * (miss + .08 * abs(ease - center))
@@ -60,6 +62,7 @@ def recommend(category, body, variants, preference='regular'):
     body = validate_body(category, body)
     results = [evaluate(category, body, v, preference) for v in variants]
     if not results: raise ValueError('No available size measurements for this product.')
+    # Prefer sizes with every zone acceptable, then lower penalty, then stable ID.
     results.sort(key=lambda r: (not r['all_zones_good'], r['penalty'], r['variant_id']))
     best = results[0]
     return {'recommended_size': best['size'], 'recommended_variant_id': best['variant_id'], 'has_good_match': best['all_zones_good'], 'results': results, 'model_version': 'ease-v1', 'notice': 'Estimated fit only. Rules and demo garment data are not clinically or commercially validated.'}
