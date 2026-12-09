@@ -5,6 +5,7 @@ from fitting.models import Store, Product, ProductSize
 class Command(BaseCommand):
     help = 'Create fictional store and sample non-stretch garments.'
     def handle(self, *args, **kwargs):
+        """Ensure the sample retailer and garment catalog exist for the fitting preview."""
         user, created = get_user_model().objects.get_or_create(username='demo-owner')
         if created:
             user.set_unusable_password(); user.save()

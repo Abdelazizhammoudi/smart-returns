@@ -1,160 +1,39 @@
-import React, { useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import React,{useEffect,useState} from 'react';
+import {createRoot} from 'react-dom/client';
 import './styles.css';
-
-import { initialBody } from './config/fit';
-import { api } from './services/api';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { RetailerView } from './components/RetailerView';
-import { MeasurementsPanel } from './components/MeasurementsPanel';
-import { FitVisualization } from './components/FitVisualization';
-import { RecommendationPanel } from './components/RecommendationPanel';
-
-/** Coordinates catalog data, shopper input, fit recommendations, and feedback state. */
-function App() {
-  const [products, setProducts] = useState([]);
-  const [productId, setProductId] = useState(null);
-  const [body, setBody] = useState(initialBody);
-  const [preference, setPreference] = useState('regular');
-  const [result, setResult] = useState(null);
-  const [variantId, setVariantId] = useState(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [feedback, setFeedback] = useState('');
-  const [view, setView] = useState('shopper');
-
-  const product = products.find((item) => item.id === productId);
-  const selected = result?.results.find((item) => item.variant_id === variantId);
-
-  useEffect(() => {
-    api('products')
-      .then((data) => {
-        setProducts(data.products);
-        setProductId(data.products[0]?.id ?? null);
-      })
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setCatalogLoading(false));
-  }, []);
-
-  /** Clears stale recommendation and feedback state after an input or view change. */
-  function reset() {
-    setResult(null);
-    setVariantId(null);
-    setFeedback('');
-    setError('');
-  }
-
-  /** Sends the selected garment and body measurements to calculate a size recommendation. */
-  async function runRecommendation(event) {
-    event.preventDefault();
-    setLoading(true);
-    reset();
-
-    try {
-      const measurements = Object.fromEntries(
-        product.required_measurements.map((key) => [key, Number(body[key])]),
-      );
-      const data = await api('recommend', {
-        product_id: productId,
-        body: measurements,
-        preference,
-      });
-      setResult(data);
-      setVariantId(data.recommended_variant_id);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  /** Saves a shopper's real-world fit feedback for the selected garment variant. */
-  async function sendFeedback(outcome) {
-    try {
-      await api('feedback', { variant_id: variantId, outcome });
-      setFeedback('Thanks! Fit feedback saved.');
-    } catch (requestError) {
-      setFeedback(requestError.message);
-    }
-  }
-
-  /** Updates the selected product and resets fit results that belong to it. */
-  function changeProduct(nextProductId) {
-    setProductId(nextProductId);
-    reset();
-  }
-
-  /** Updates one body measurement and clears results affected by that measurement. */
-  function changeBody(key, value) {
-    setBody((currentBody) => ({ ...currentBody, [key]: value }));
-    reset();
-  }
-
-  /** Updates the preferred fit style and resets the previous recommendation. */
-  function changePreference(nextPreference) {
-    setPreference(nextPreference);
-    reset();
-  }
-
-  /** Selects a garment size to inspect and clears the previous feedback message. */
-  function changeVariant(nextVariantId) {
-    setVariantId(nextVariantId);
-    setFeedback('');
-  }
-
-  return (
-    <>
-      <Header view={view} onViewChange={setView} />
-      <main>
-        <Hero view={view} />
-        {error && <div className="alert" role="alert">{error}</div>}
-        {catalogLoading && <p>Loading catalog…</p>}
-
-        {view === 'retailer' ? (
-          <RetailerView products={products} />
-        ) : product ? (
-          <div className="workspace">
-            <MeasurementsPanel
-              products={products}
-              product={product}
-              productId={productId}
-              body={body}
-              preference={preference}
-              loading={loading}
-              onProductChange={changeProduct}
-              onBodyChange={changeBody}
-              onPreferenceChange={changePreference}
-              onSubmit={runRecommendation}
-            />
-            <FitVisualization
-              body={body}
-              product={product}
-              selected={selected}
-              variantId={variantId}
-              result={result}
-              loading={loading}
-              onVariantChange={changeVariant}
-            />
-            <RecommendationPanel
-              result={result}
-              selected={selected}
-              feedback={feedback}
-              onFeedback={sendFeedback}
-            />
-          </div>
-        ) : !catalogLoading ? (
-          <p>No published demo products. Run the Django seed command.</p>
-        ) : null}
-
-        <footer>
-          <span>SMART RETURNS © Prototype</span>
-          <span>Demo data · Rule-based estimates · No fit guarantee</span>
-        </footer>
-      </main>
-    </>
-  );
+import './components/saas/saas.css';
+import {api} from './services/api';
+import {StoreWidget} from './components/saas/StoreWidget';
+import {ShopperDemo} from './components/prototype/ShopperDemo';
+import {AuthPage,RetailerDashboard,AdminDashboard,AccountPage,PricingPage} from './components/saas/Platform';
+/** Own the session, route selection and role-specific application shell. */
+function App(){
+ const [route,setRoute]=useState(window.location.pathname),[user,setUser]=useState(null),[ready,setReady]=useState(false),[error,setError]=useState(''),[products,setProducts]=useState([]),[loaded,setLoaded]=useState(false);
+ const [authVersion,setAuthVersion]=useState(0),[registrationEnabled,setRegistrationEnabled]=useState(false);
+ useEffect(()=>{const pop=()=>setRoute(window.location.pathname);window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop)},[]);
+ useEffect(()=>{api('saas/me').then(d=>{setUser(d.user);setRegistrationEnabled(d.registration_enabled);setReady(true)}).catch(e=>{setError(e.message);setReady(true)});api('products').then(d=>setProducts(d.products)).catch(e=>setError(e.message)).finally(()=>setLoaded(true))},[]);
+ /** Navigate within the SPA and reset the scroll position. */
+ function go(next){if(next!==window.location.pathname){window.history.pushState(null,'',next);setRoute(next);window.scrollTo(0,0)}}
+ /** Refresh the account state and route to the appropriate workspace after login. */
+ function signed(u){setUser(u);setAuthVersion(x=>x+1);go(u.role==='retailer'?'/dashboard/':u.role==='admin'?'/staff/':'/account/')}
+ /** End the server session, refresh CSRF and return to the public fitting room. */
+ async function signout(){try{await api('saas/logout',{});setUser(null);setAuthVersion(x=>x+1);await api('saas/me');go('/')}catch(e){setError(e.message)}}
+ const widget=route.match(/^\/widget\/(\d+)\/(\d+)\/$/);
+ const isAuth=['/login/','/register/','/register/retailer/'].includes(route);
+ const isStaff=route.startsWith('/staff/')||route.startsWith('/management/');
+ const isRetail=route.startsWith('/dashboard/')||route.startsWith('/retailer/')||route.startsWith('/pricing/subscription/')||route.startsWith('/pricing/payment/');
+ const isPricing=route.startsWith('/pricing/')&&!isRetail;
+ let page;
+ if(widget) page=<StoreWidget key={route} storeId={widget[1]} productId={widget[2]}/>;
+ else if(!ready) page=<p role="status">Loading your workspace…</p>;
+ else if(isAuth)page=user?<AccountPage user={user} go={go}/>:<AuthPage key={route} route={route} go={go} signed={signed} registrationEnabled={registrationEnabled}/>;
+ else if(isStaff)page=user?.role==='admin'?<AdminDashboard/>:<Access role="administrator" go={go}/>;
+ else if(isRetail)page=user?.role==='retailer'?<RetailerDashboard user={user} go={go}/>:<Access role="retailer" go={go}/>;
+ else if(isPricing)page=user?.role==='retailer'?<RetailerDashboard user={user} go={go} initialTab="billing"/>:<PricingPage go={go}/>;
+ else if(route==='/account/')page=user?<AccountPage user={user} go={go}/>:<Access role="account" go={go}/>;
+ else page=loaded?<ShopperDemo key={authVersion} products={products} go={go} user={user}/>:<p>Loading fitting room…</p>;
+ return <><header className="saas-header"><button className="brand brand-button" onClick={()=>go('/')}><span className="logo">S↗</span><span>smart<span className="brandAccent">returns.</span><small>FIT INTELLIGENCE</small></span></button><nav aria-label="Main navigation"><button className={route==='/'?'active':''} onClick={()=>go('/')}>Fitting room</button>{(!user||user.role==='retailer')&&<button className={isPricing?'active':''} onClick={()=>go('/pricing/')}>Plans</button>}{user?.role==='retailer'&&<button className={isRetail?'active':''} onClick={()=>go('/dashboard/')}>Retailer workspace</button>}{user?.role==='admin'&&<button className={isStaff?'active':''} onClick={()=>go('/staff/')}>Administration</button>}{user?<><button onClick={()=>go('/account/')}>{user.name}</button><button onClick={signout}>Sign out</button></>:<><button onClick={()=>go('/login/')}>Log in</button><button className="active" onClick={()=>go('/register/retailer/')}>Get started</button></>}</nav></header><main className="saas-main">{error&&<div className="alert" role="alert">{error}</div>}{page}<footer><span>Smart Returns · SaaS beta 1.6</span><span>Sandbox only · No live charges · Fit estimates require validation</span></footer></main></>;
 }
-
-createRoot(document.getElementById('root')).render(<App />);
+/** Render a sign-in or access-restricted screen for protected routes. */
+function Access({role,go}){return <section className="panel auth-card"><h1>{role==='account'?'Sign in to your account':'Access restricted'}</h1><p>{role==='administrator'?'Administrator privileges are required.':role==='retailer'?'Sign in using a retailer account.':'Continue with your email and password.'}</p><button className="primary" onClick={()=>go('/login/')}>Log in →</button>{role==='retailer'&&<button className="bill-secondary full" onClick={()=>go('/register/retailer/')}>Create retailer account</button>}</section>}
+createRoot(document.getElementById('root')).render(<App/>);

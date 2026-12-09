@@ -84,3 +84,22 @@ CSRF_TRUSTED_ORIGINS = [
     ).split(",")
     if origin
 ]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME":"django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME":"django.contrib.auth.password_validation.MinimumLengthValidator","OPTIONS":{"min_length":12}},
+    {"NAME":"django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME":"django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+SAAS_SANDBOX = os.environ.get("SAAS_SANDBOX", "1" if DEBUG else "0") == "1"
+
+# Legacy demo tests/local sandbox only. Hosted SaaS settings override this to False.
+SAAS_LEGACY_DEMO = DEBUG
+SAAS_REGISTRATION_ENABLED = DEBUG
+
+SAAS_TEST_EMAILS = {v.strip().lower() for v in os.environ.get("SAAS_TEST_EMAILS","").split(",") if v.strip()}
+
+SAAS_RESTRICT_SIGNUP = False
+
+SAAS_PUBLIC_BETA = False
+SAAS_THROTTLE = False

@@ -3,6 +3,7 @@ import { Avatar } from './Avatar';
 import { colors, statusLabel } from '../config/fit';
 
 /** Displays the schematic garment avatar and available size comparisons. */
+/** Legacy size comparison panel combining the SVG avatar and fit-zone results. */
 export function FitVisualization({ body, product, selected, variantId, result, loading, onVariantChange }) {
   return (
     <section className="panel fitting">

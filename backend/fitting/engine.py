@@ -11,12 +11,14 @@ PREFERENCES = ('slim', 'regular', 'relaxed')
 
 
 def number(value, name, limits):
+    """Validate a finite numeric value within the supplied measurement limits."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not limits[0] <= value <= limits[1]:
         raise ValueError(f'{name} must be a number between {limits[0]} and {limits[1]} cm.')
     return float(value)
 
 
 def validate_body(category, body):
+    """Validate required body measurements for the garment category."""
     if category not in RULES or not isinstance(body, dict):
         raise ValueError('Unsupported category or invalid measurements.')
     required = ('height', *RULES[category])
@@ -24,12 +26,14 @@ def validate_body(category, body):
 
 
 def validate_garment(category, measurements):
+    """Validate garment measurements against category-specific bounds."""
     if category not in RULES or not isinstance(measurements, dict):
         raise ValueError('Unsupported category or invalid garment measurements.')
     return {key: number(measurements.get(key), key, (LIMITS[key][0] * .7, LIMITS[key][1] * 1.5)) for key in RULES[category]}
 
 
 def evaluate(category, body, variant, preference='regular'):
+    """Compute zone ease, fit labels and weighted penalty for one garment size."""
     garment = validate_garment(category, variant['measurements'])
     zones, penalty = [], 0.0
     for name, (low, high, kind, weight) in RULES[category].items():
@@ -51,6 +55,7 @@ def evaluate(category, body, variant, preference='regular'):
 
 
 def recommend(category, body, variants, preference='regular'):
+    """Rank available sizes by acceptable zones, penalty and deterministic tie-breaker."""
     if preference not in PREFERENCES: raise ValueError('Invalid fit preference.')
     body = validate_body(category, body)
     results = [evaluate(category, body, v, preference) for v in variants]

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: smart-returns
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/products/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-returns-db
+          property: connectionString
+
+databases:
+  - name: smart-returns-db
+    plan: free
+    region: frankfurt
+    ipAllowList: []

@@ -1,6 +1,7 @@
 import React from 'react';
 
 /** Displays the introductory text appropriate to the selected application view. */
+/** Display the original prototype introductory section. */
 export function Hero({ view }) {
   const shopper = view === 'shopper';
 

@@ -1,6 +1,7 @@
 import React from 'react';
 
 /** Renders the application branding and navigation controls. */
+/** Legacy prototype navigation between fitting, billing and role workspaces. */
 export function Header({ view, onViewChange }) {
   return (
     <header>
@@ -16,10 +17,12 @@ export function Header({ view, onViewChange }) {
           Fitting room
         </button>
         <button className={view === 'retailer' ? 'active' : ''} onClick={() => onViewChange('retailer')}>
-          Retailer
+          Retailer workspace
         </button>
+        <button className={view === 'pricing' ? 'active' : ''} onClick={() => onViewChange('pricing')}>Plans & billing</button>
+        <button className={view === 'management' ? 'active' : ''} onClick={() => onViewChange('management')}>Management demo</button>
       </nav>
-      <span className="tag">MVP / 01</span>
+      <span className="tag">MVP / 04</span>
     </header>
   );
 }

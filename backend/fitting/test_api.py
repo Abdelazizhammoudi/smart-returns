@@ -12,6 +12,7 @@ class ApiTests(TestCase):
         self.client=Client(enforce_csrf_checks=True)
         self.client.get('/api/products/')
         self.headers={'HTTP_X_CSRFTOKEN':self.client.cookies['csrftoken'].value}
+        self.post('/api/billing/action/',{'action':'purchase','plan':'pro','cohort':'2027','interval':'monthly'})
     def post(self,path,data): return self.client.post(path,data,content_type='application/json',**self.headers)
     def test_catalog(self): self.assertEqual(len(self.client.get('/api/products/').json()['products']),2)
     def test_recommend(self):
